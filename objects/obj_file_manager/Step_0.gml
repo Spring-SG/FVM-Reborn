@@ -64,36 +64,45 @@ if (!_ime_typing && ime_tick >= 60) {
 // 立刻停，桌面和其它程序的鼠标完全不受影响。
 // 去抖：无边框窗口下 window_has_focus() 会抖动，连续 3 次同向才切换（约 0.2~0.5 秒），
 // 避免模块被反复启停。
-if (!variable_instance_exists(id, "ml_tick")) {
-    ml_tick = 10;               // 首次立刻评估，不等 10 帧
-    ml_on = false;
-    ml_focus_stable = false;
-    ml_focus_count = 0;
-    // 起手把 native 侧归零，保证 ml_on 与 native 的真实状态一致（Stop 分支依赖这个一致性）。
-    if (native_stop_mouse_limit != undefined) {
-        native_stop_mouse_limit();
-    }
+//
+// 总闸 = global.mouse_limit_enabled（config.ini → [settings] mouse_limit_enabled，默认 false）。
+// 关闭时下面整段**跳过不执行**：不建状态、不调 native_start/stop，native 侧的
+// WH_MOUSE_LL 钩子与 SendInput 注入一次都不会被激活（进程内根本不会装载钩子）。
+if (global.mouse_limit_enabled && global.mouse_limit_hz > 0 && native_start_mouse_limit != undefined) {
+	if (!variable_instance_exists(id, "ml_tick")) {
+		ml_tick = 10;               // 首次立刻评估，不等 10 帧
+		ml_on = false;
+		ml_focus_stable = false;
+		ml_focus_count = 0;
+		// 起手把 native 侧归零，保证 ml_on 与 native 的真实状态一致（Stop 分支依赖这个一致性）。
+		if (native_stop_mouse_limit != undefined) {
+			native_stop_mouse_limit();
+		}
+	}
+	ml_tick++;
+	if (ml_tick >= 10) {
+		ml_tick = 0;
+		var _ml_focus = window_has_focus();
+		if (_ml_focus != ml_focus_stable) {
+			ml_focus_count += 1;
+			if (ml_focus_count >= 3) {
+				ml_focus_stable = _ml_focus;
+				ml_focus_count = 0;
+			}
+		} else {
+			ml_focus_count = 0;
+		}
+		if (ml_focus_stable && !ml_on) {
+			native_start_mouse_limit(global.mouse_limit_hz, window_handle());
+			ml_on = true;
+		} else if (!ml_focus_stable && ml_on) {
+			native_stop_mouse_limit();
+			ml_on = false;
+		}
+	}
+} else {
+	// 总闸关闭（或频率为 0 / 扩展不存在）：只把状态对齐成「没在限频」，
+	// 不碰 native —— 钩子从未安装过，无需也不该调 Stop。
+	ml_on = false;
 }
-ml_tick++;
-if (ml_tick >= 10) {
-    ml_tick = 0;
-    if (global.mouse_limit_hz > 0 && native_start_mouse_limit != undefined) {
-        var _ml_focus = window_has_focus();
-        if (_ml_focus != ml_focus_stable) {
-            ml_focus_count += 1;
-            if (ml_focus_count >= 3) {
-                ml_focus_stable = _ml_focus;
-                ml_focus_count = 0;
-            }
-        } else {
-            ml_focus_count = 0;
-        }
-        if (ml_focus_stable && !ml_on) {
-            native_start_mouse_limit(global.mouse_limit_hz, window_handle());
-            ml_on = true;
-        } else if (!ml_focus_stable && ml_on) {
-            native_stop_mouse_limit();
-            ml_on = false;
-        }
-    }
-}
+
