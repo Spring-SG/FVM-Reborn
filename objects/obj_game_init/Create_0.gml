@@ -53,7 +53,7 @@ global.debug = 0
 global.console_enabled = false
 global.console_open = false
 global.laboretory_room = false
-global.game_version = "3.1.1"
+global.game_version = "3.1.2"
 global.tower_level_click = false
 global.tower_cake_page = 1
 // 关卡文件哈希校验开关（见 scripts/level_integrity）：
@@ -123,6 +123,7 @@ if (!file_exists("config.ini")) {
 	ini_write_bool("settings", "lose_focus_pause", true)
 	ini_write_real("settings", "ui_anim", 0)
 	ini_write_bool("settings", "pause_filter", false)
+	ini_write_bool("settings", "mouse_limit_enabled", false)
 	ini_open("config.ini");
     for (var i = 0; i < array_length(global.keybind_config); i++) {
         var kb = global.keybind_config[i];
@@ -199,9 +200,17 @@ if (ini_read_string("settings", "ime_block", "") == "") {
     ini_write_bool("settings", "ime_block", true);
 }
 
-// 鼠标输入限频频率（Hz）：默认 500，设 0 = 完全关闭。
-// 兼容旧配置：键缺失时补写，玩家可手改 %LOCALAPPDATA%\FVM_Reborn\config.ini 调整。
-// 注意：必须在 ini_open / ini_close 区间内读取，否则会报 INI 文件未定义。
+// ══ 鼠标限频（native 的 WH_MOUSE_LL 钩子 + SendInput 补发）════════════════════
+// [settings] mouse_limit_enabled：总开关，默认 false（关闭）。
+//   关闭时 obj_file_manager 里所有鼠标钩子代码整段跳过，native 侧一次都不会安装钩子、
+//   也不会注入任何鼠标事件 —— 游戏走系统原生鼠标输入，玩家侧零风险。
+//   开启后按 [settings] mouse_limit_hz 限频（默认 500 Hz，设 0 视同关闭）。
+// 两个键都在下面 ini_open / ini_close 区间内读取（读在区间外会报 INI 文件未定义），
+// 旧配置缺键时补写默认值，玩家可手改 %LOCALAPPDATA%\FVM_Reborn\config.ini。
+global.mouse_limit_enabled = ini_read_bool("settings", "mouse_limit_enabled", false);
+if (ini_read_string("settings", "mouse_limit_enabled", "") == "") {
+    ini_write_bool("settings", "mouse_limit_enabled", false);
+}
 global.mouse_limit_hz = ini_read_real("settings", "mouse_limit_hz", 500);
 if (ini_read_string("settings", "mouse_limit_hz", "") == "") {
     ini_write_real("settings", "mouse_limit_hz", 500);
@@ -251,8 +260,9 @@ if (global.ime_block && native_disable_ime != undefined) {
 // 范围：只对快于目标频率的输入生效；等于或低于目标频率的鼠标逐条通过，不会变顿。
 // 安全：① 启停由 GML 按 window_has_focus() 决定（native 不做任何前台/几何判断）；
 //       ② 注入线程心跳超过 300 ms 未刷新则全部放行，不会冻结系统鼠标。
-// 开关：[settings] mouse_limit_hz（默认 500，0 = 关闭）。该值已在上方
-//       ini_open / ini_close 区间读取，此处仅负责启用。
+// 开关：[settings] mouse_limit_enabled（默认 false = 关闭）是总闸，关闭时项目内所有鼠标
+//       钩子代码都跳过不执行；开启后再看 [settings] mouse_limit_hz（默认 500，0 = 关闭）。
+//       两个值都已在上方 ini_open / ini_close 区间读取，此处仅作说明、不启用。
 // ═════════════════════════════════════════════════════════════════════════════
 // 启停统一由 obj_file_manager/Step_0.gml 管：此处不要直接调 native_start_mouse_limit，
 // 以保证 ml_on 与 native 状态一致。

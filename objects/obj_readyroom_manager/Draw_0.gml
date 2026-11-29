@@ -154,26 +154,8 @@ for(var i = 0 ; i < slot_rows ; i++){
 	surface_reset_target()
 }
 draw_surface(slot_surface,x-25+803-12,y+ 375-78)
-{// 绘制悬停提示
-    if (hover_card_index != -1 && !is_submenu_open && !instance_exists(obj_package_bg)) {
-    	var card_id = global.player_deck[| hover_card_index*2];
-    	var deck_entry = global.player_deck[| hover_card_index*2+1];
-    	var card_data_shapes = deck_entry[? "shapes"]
-    	var card_data = {}
-    	var card_shape = 0
-    	var tooltip_text = "点击选中"
-    	for(var k = 0; k < array_length(global.save_data.unlocked_cards); k++) {
-    		if (global.save_data.unlocked_cards[k].id == card_id) {
-    			card_shape = global.save_data.unlocked_cards[k].shape
-    			card_data = card_data_shapes[| card_shape]
-    			tooltip_text = card_data[? "description"]
-    			break;
-    		}
-    	}
-    	draw_set_font(font_yuan);
-    	tooltip_set(mouse_x - 15, mouse_y - 25, tooltip_text, -1);
-    }
-}	
+// 卡池卡片的悬停提示已挪到「绘制结束」(Draw_73)：那里画的提示框不会再被后画的 UI 盖住。
+// 判定用的 hover_card_index 仍是本事件（上面那段 surface 循环）算出来的。
 {//绘制已选择的卡组
 //draw_sprite_ext(spr_ready_room_slot, 0, x+1271, y+129, 0.92, 0.92, 0, c_white, 1)
 for(var i = 0;i<11;i++){
@@ -439,6 +421,3 @@ draw_set_font(font_yuan)
         if (mouse_check_button_released(mb_left)) sb_dragging = false
     }
 }
-
-// 提示框：推进尺寸/消失动画并绘制（每帧一次）
-tooltip_draw();

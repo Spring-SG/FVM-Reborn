@@ -12,6 +12,10 @@ if shape == 1{
 else if shape == 2{
 	sprite_index = spr_fruit_tart_2
 }
+if card_equipped_attire_id(plant_id) != -1{
+	var spr_list = get_attire_info(card_equipped_attire_id(plant_id)).spr
+	sprite_index = spr_list[shape]
+}
 // ========== 特定属性默认值 ==========
 attack_anim = 26;
 idle_anim = 14
@@ -21,3 +25,7 @@ is_slowdown = false
 
 card_id_list = ["egg_boiler_pult"]
 enhance_card_list = []
+
+if card_equipped_attire_id(plant_id) == "fruit_tart_pig"{
+	idle_anim = 20
+}
