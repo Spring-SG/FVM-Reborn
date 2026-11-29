@@ -27,4 +27,31 @@ for (var _bi = 0; _bi < array_length(fly_batch); _bi++){
 	}
 }
 
+// ── 卡池卡片的悬停提示（原先在 Draw_0 末尾，现挪到「绘制结束」）───────────────────
+// Draw 事件里画会被之后画的 UI（卡组按钮那排、各种面板……）盖住；Draw End 在所有
+// Draw 事件之后执行，提示框因此总在最上层。判定所用的 hover_card_index 由本帧的
+// Draw_0（surface 循环里）算出、is_submenu_open 由 Step_0 维护，这里只按结果画。
+{
+	if (hover_card_index != -1 && !is_submenu_open && !instance_exists(obj_package_bg)) {
+		var card_id = global.player_deck[| hover_card_index*2];
+		var deck_entry = global.player_deck[| hover_card_index*2+1];
+		var card_data_shapes = deck_entry[? "shapes"]
+		var card_data = {}
+		var card_shape = 0
+		var tooltip_text = "点击选中"
+		for(var k = 0; k < array_length(global.save_data.unlocked_cards); k++) {
+			if (global.save_data.unlocked_cards[k].id == card_id) {
+				card_shape = global.save_data.unlocked_cards[k].shape
+				card_data = card_data_shapes[| card_shape]
+				tooltip_text = card_data[? "description"]
+				break;
+			}
+		}
+		draw_set_font(font_yuan);
+		tooltip_set(mouse_x - 15, mouse_y - 25, tooltip_text, -1);
+	}
+}
+// 提示框：推进尺寸/消失动画并绘制（每帧一次，必须紧跟在上面那句 set 之后，否则会画上一帧的内容）
+tooltip_draw();
+
 
