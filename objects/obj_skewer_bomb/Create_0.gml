@@ -15,3 +15,13 @@ flash_speed = 6
 plant_type = "normal"
 invincible = false
 feature_type = "normal"
+
+// ========== 炸弹通用参数（obj_bomb_card_parent）==========
+bomb_rects = [[1.5 * global.grid_cell_size_x, 0]];   // 单格
+bomb_clear_ladder = false;
+bomb_ash_sprite = -1;
+bomb_ignore_immune = false;
+bomb_target_type = "air";             // 只炸空军
+bomb_require_idle = false;
+bomb_drop_flame = false;
+bomb_explode_sprites = [spr_skewer_bomb_effect];

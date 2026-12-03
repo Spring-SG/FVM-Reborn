@@ -39,3 +39,13 @@ if shape >= 2{
 if shape >= 1{
 	atk*= 1.3
 }
+
+// ========== 炸弹通用参数（obj_bomb_card_parent）==========
+bomb_rects = [[350, 2]];              // 5*5：横向 350px、上下各 2 行
+bomb_clear_ladder = true;
+bomb_ash_sprite = -1;
+bomb_ignore_immune = false;
+bomb_target_type = "";
+bomb_require_idle = true;             // 白天睡觉时不引爆
+bomb_drop_flame = false;
+bomb_explode_sprites = [spr_kettle_bomb_explode, spr_kettle_bomb_explode_1, spr_kettle_bomb_explode_2];

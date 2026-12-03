@@ -25,3 +25,13 @@ invincible = true
 if shape >= 1{
 	atk*= 1.3
 }
+
+// ========== 炸弹通用参数（obj_bomb_card_parent）==========
+bomb_rects = [[250, 1]];              // 3*4：横向 250px、上下各 1 行
+bomb_clear_ladder = true;
+bomb_ash_sprite = -1;
+bomb_ignore_immune = false;
+bomb_target_type = "";
+bomb_require_idle = false;
+bomb_drop_flame = false;
+bomb_explode_sprites = [spr_coke_bomb_explode, spr_coke_bomb_explode_1, spr_coke_bomb_explode_2];

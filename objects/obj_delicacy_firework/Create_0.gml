@@ -20,3 +20,16 @@ plant_type = "normal"
 is_slowdown = false
 invincible = true
 can_mouse_list = ["can_mouse"]
+
+// ========== 炸弹通用参数（obj_bomb_card_parent）==========
+bomb_rects = [[200, 1]];
+if (shape >= 2) {
+	bomb_rects = [[320, 2]];
+}
+bomb_clear_ladder = false;
+bomb_ash_sprite = -1;
+bomb_ignore_immune = false;
+bomb_target_type = "";
+bomb_require_idle = false;
+bomb_drop_flame = true;               // 命中掉火苗
+bomb_explode_sprites = [spr_delicacy_firework_explode, spr_delicacy_firework_explode_1, spr_delicacy_firework_explode_2];

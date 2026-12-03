@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"bomb_in_blast",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"bomb_in_blast",
+  "parent":{
+    "name":"Card",
+    "path":"folders/脚本/Card.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

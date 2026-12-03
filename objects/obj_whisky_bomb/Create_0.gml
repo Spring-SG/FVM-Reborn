@@ -25,3 +25,16 @@ invincible = true
 if shape >= 1{
 	atk*= 1.3
 }
+
+// ========== 炸弹通用参数（obj_bomb_card_parent）==========
+var _whisky_col_w = 100;
+if (shape >= 2) {
+	_whisky_col_w = 200;              // 3 形态加宽到 3 列
+}
+bomb_rects = [[_whisky_col_w, global.grid_rows]];   // 一列：纵向不限
+bomb_clear_ladder = true;
+bomb_ash_sprite = -1;
+bomb_ignore_immune = false;
+bomb_target_type = "";
+bomb_require_idle = false;
+bomb_drop_flame = false;

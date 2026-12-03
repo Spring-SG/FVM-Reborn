@@ -9,24 +9,19 @@ var current_flash_speed = flash_speed
 if is_slowdown{
 	current_flash_speed *= 2
 }
-//检测自身右方是否有敌人
+//检测自身右方是否有敌人（三格内；第 3 形态整行）
 var has_enemy = false
-if shape < 2{	
-	with(obj_enemy_parent){
-		if (grid_row == other.grid_row && grid_col >= other.grid_col && grid_col <= (other.grid_col + 3) && can_target_on(other.target_type,target_type)){
-			has_enemy = true
-			break
-		}
+var _range = 3.5 * global.grid_cell_size_x
+if shape >= 2{
+	_range = global.grid_cell_size_x * global.grid_cols * 2
+}
+with(obj_enemy_parent){
+	if (x - other.x > 0 && x - other.x <= _range && grid_row == other.grid_row && can_target_on(other.target_type,target_type)){
+		has_enemy = true
+		break
 	}
 }
-else{
-	with(obj_enemy_parent){
-		if (grid_row == other.grid_row && grid_col >= other.grid_col && grid_col <= (global.grid_cols + 1) && can_target_on(other.target_type,target_type)){
-			has_enemy = true
-			break
-		}
-	}
-}
+
 //攻击逻辑
 if state != CARD_STATE.SLEEP{
 	if (has_enemy){

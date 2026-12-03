@@ -784,6 +784,12 @@
   },
   "name":"FVM-reborn",
   "resources":[
+    {"id":{"name":"bomb_create_explode_fx","path":"scripts/bomb_create_explode_fx/bomb_create_explode_fx.yy",},},
+    {"id":{"name":"bomb_hit_enemy","path":"scripts/bomb_hit_enemy/bomb_hit_enemy.yy",},},
+    {"id":{"name":"bomb_in_blast","path":"scripts/bomb_in_blast/bomb_in_blast.yy",},},
+    {"id":{"name":"cell_has_block_card","path":"scripts/cell_has_block_card/cell_has_block_card.yy",},},
+    {"id":{"name":"obj_bomb_card_parent","path":"objects/obj_bomb_card_parent/obj_bomb_card_parent.yy",},},
+    {"id":{"name":"obj_skip_mouse_parent","path":"objects/obj_skip_mouse_parent/obj_skip_mouse_parent.yy",},},
     {"id":{"name":"TextureEncode","path":"extensions/TextureEncode/TextureEncode.yy",},},
     {"id":{"name":"WindowsNative","path":"extensions/WindowsNative/WindowsNative.yy",},},
     {"id":{"name":"font_hei","path":"fonts/font_hei/font_hei.yy",},},

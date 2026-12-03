@@ -15,8 +15,8 @@
     "path":"folders/物体/Cards/Boomer.yy",
   },
   "parentObjectId":{
-    "name":"obj_card_parent",
-    "path":"objects/obj_card_parent/obj_card_parent.yy",
+    "name":"obj_bomb_card_parent",
+    "path":"objects/obj_bomb_card_parent/obj_bomb_card_parent.yy",
   },
   "persistent":false,
   "physicsAngularDamping":0.1,

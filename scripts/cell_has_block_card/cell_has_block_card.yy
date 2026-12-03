@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"cell_has_block_card",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"cell_has_block_card",
+  "parent":{
+    "name":"Enemy",
+    "path":"folders/脚本/Enemy.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

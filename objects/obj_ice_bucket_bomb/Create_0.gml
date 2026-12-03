@@ -35,3 +35,16 @@ flash_speed = 6
 plant_type = "normal"
 anim_timer = 0
 wake_timer = 0
+
+// ========== 炸弹通用参数（obj_bomb_card_parent）==========
+bomb_rects = [];                      // 0/1 形态只做全屏冰冻，不按范围炸
+if (shape == 2) {
+	bomb_rects = [[250, 1]];
+}
+bomb_clear_ladder = false;
+bomb_ash_sprite = spr_mouse_ice_death; // 冰冻碎屑
+bomb_ignore_immune = true;   // 不看免疫灰烬
+bomb_target_type = "";
+bomb_require_idle = true;             // 白天睡觉时不引爆
+bomb_drop_flame = false;
+bomb_explode_sprites = [spr_ice_bucket_bomb_explode, spr_ice_bucket_bomb_explode_1, spr_ice_bucket_bomb_explode_2];
