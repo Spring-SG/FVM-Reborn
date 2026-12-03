@@ -10,6 +10,7 @@ buttons = [
 ];
 
 selected_button = -1;
+click_locked = false;   // 点过一次就锁住：窗口在淡出 / 转场期间还活着，不能吃第二次点击
 
 // 定位到屏幕中心
 x = room_width / 2;

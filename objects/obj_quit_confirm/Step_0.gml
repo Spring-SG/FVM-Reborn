@@ -1,6 +1,15 @@
 // obj_quit_confirm - Step Event
 selected_button = -1;
 
+// 点过一次就锁住，之后只推进动画。
+// 起因：点「确定」后窗口不会立刻销毁（要淡出 / 等房间转场），而确定流程已经把
+// global.menu_screen 置成 true；这期间再点一下会再进一次「确定」分支，
+// 于是直接 game_end() —— 表现就是连点两次退出游戏。
+if (click_locked) {
+    pop_anim_step(id)
+    exit
+}
+
 // 检测鼠标交互
 var mx = device_mouse_x_to_gui(0);
 var my = device_mouse_y_to_gui(0);
@@ -19,6 +28,7 @@ for (var i = 0; i < array_length(buttons); i++) {
         selected_button = i;
         
         if (mouse_check_button_released(mb_left)) {
+            click_locked = true;   // 先锁住，再执行动作
             switch (i) {
                 case 1: // 取消
 					if instance_exists(obj_player_info_ui){
@@ -59,6 +69,7 @@ for (var i = 0; i < array_length(buttons); i++) {
 
 // ESC键关闭确认窗口
 if (keyboard_check_pressed(vk_escape)) {
+    click_locked = true;
     panel_anim_close(id);   // 淡出后再销毁
 }
 
