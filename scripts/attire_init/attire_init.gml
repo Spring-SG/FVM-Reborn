@@ -143,7 +143,7 @@ function attire_init(){
 		{
 			"target_card":"fruit_tart",
 			"name":"猪猪加强器",
-			"icon":spr_fruit_tart_pig,
+			"icon":spr_fruit_tart_pig_icon,
 			"spr":[spr_fruit_tart_pig,spr_fruit_tart_pig_1,spr_fruit_tart_pig_2],
 			"card_slot_icon":[spr_fruit_tart_pig_icon,spr_fruit_tart_pig_1_icon,spr_fruit_tart_pig_2_icon],
 		}
