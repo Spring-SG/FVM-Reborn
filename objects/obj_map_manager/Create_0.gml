@@ -56,3 +56,7 @@ if global.save_data.player.level >= 20{
 		unlock_task("desert_level_0")
 	}
 }
+
+// 进入地图房检查一次：该弹「岛屿解锁」提示
+//（通关深渊 / 雪顶火山后回地图、第一次进火山岛 / 浮空岛）
+island_notice_try_show()

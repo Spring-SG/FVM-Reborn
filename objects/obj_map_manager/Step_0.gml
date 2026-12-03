@@ -1,4 +1,6 @@
-if !global.console_open && keyboard_check_pressed(vk_escape){
+// 岛屿解锁提示窗开着时把 ESC 让给它自己处理（它的 Step 在本对象之后执行），
+// 否则 ESC 会直接退回菜单房，把提示窗一起带走
+if !global.console_open && !instance_exists(obj_island_notice) && keyboard_check_pressed(vk_escape){
 	if instance_exists(obj_config_menu){
 		panel_anim_close(obj_config_menu)
 		obj_player_info_ui.menu_type = 0
