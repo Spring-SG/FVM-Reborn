@@ -1,6 +1,6 @@
 // Inherit the parent event
 
-if state == ENEMY_STATE.ATTACK{
+if state == ENEMY_STATE.ATTACK || is_stun || is_frozen{
 	target_type = "normal"
 }
 else{
