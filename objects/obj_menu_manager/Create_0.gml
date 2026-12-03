@@ -161,3 +161,6 @@ function on_draw() {
 	draw_text(_x1+self.total_progress_bar_width/2, _y1 - 80, "本游戏为免费开源游戏，任何付费获取方式均为诈骗\n游戏作者B站名称：Spring曙光");
 	draw_set_alpha(1)
 }
+
+// 进入菜单房检查一次任务状态，菜单栏「任务」按钮上方的气泡靠它更新
+task_tip_check()

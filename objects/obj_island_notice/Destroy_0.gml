@@ -3,3 +3,4 @@
 if (!keep_menu_state) {
     menu_ui_reset()
 }
+task_tip_check()

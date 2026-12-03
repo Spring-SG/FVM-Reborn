@@ -16,6 +16,7 @@ btn6.sprite_index = spr_craft_btn
 var btn7 = instance_create_depth(x-370,y-5,depth-1,obj_player_menu_btn)
 btn7.target_screen = "task"
 btn7.sprite_index = spr_task_btn
+task_btn = btn7   // Draw 里要在它上方画任务气泡（spr_task_tip）
 var btn4 = instance_create_depth(x+35,y-5,depth-1,obj_player_menu_btn)
 btn4.target_screen = "quit"
 btn4.sprite_index = spr_quit_btn

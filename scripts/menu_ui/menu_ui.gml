@@ -53,9 +53,12 @@ function menu_ui_set_world_map(_v){
 }
 
 /// @description 页面销毁时统一复位（替代原来 Destroy 里直写两个对象的那两行）
+///              顺带刷新一次任务气泡：关掉任意菜单页面时都要重新判断
+///              「有新任务 / 有已完成的任务」
 function menu_ui_reset(){
 	menu_ui_set_type(0)
 	menu_ui_set_world_map(0)
+	task_tip_check()
 }
 
 /// @description 关掉当前开着的菜单页面（已经在关就当作已处理）。返回是否有页面被关

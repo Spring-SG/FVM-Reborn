@@ -102,3 +102,6 @@ for(var i = 0;i < global.level_file.total_waves;i ++){
 		}
 	}
 }
+
+// 进入备战房间检查一次任务状态，菜单栏「任务」按钮上方的气泡靠它更新
+task_tip_check()
