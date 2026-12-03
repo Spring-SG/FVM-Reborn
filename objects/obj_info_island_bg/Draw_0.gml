@@ -387,6 +387,20 @@ else if info_button_select == 3 {
 		draw_set_halign(fa_left);
 		draw_set_valign(fa_top);
 		info_text_draw(info, x-390, y-100)
+
+		// 首通奖励（排版与准备房间一致）：点选关卡时读一次关卡文件得到的缓存，
+		// 读取失败时 level_reward_rows 是空数组 → 整块不画
+		if (array_length(level_reward_rows) > 0) {
+			draw_set_font(font_hei)
+			draw_set_halign(fa_left)
+			draw_set_valign(fa_top)
+			draw_set_color(#B08A58)
+			draw_text(x - 390, y + 100, "首通奖励")
+			draw_set_color(c_white)
+			for (var _ri = 0; _ri < array_length(level_reward_rows); _ri++) {
+				draw_text(x - 390, y + 132 + _ri * 30, level_reward_rows[_ri])
+			}
+		}
 		draw_set_font(font_yuan)
 	}
 }

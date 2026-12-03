@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"info_island_level_reward",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"info_island_level_reward",
+  "parent":{
+    "name":"Maps",
+    "path":"folders/脚本/Maps.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"gem_stat_info",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"gem_stat_info",
+  "parent":{
+    "name":"Weapons",
+    "path":"folders/脚本/Weapons.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

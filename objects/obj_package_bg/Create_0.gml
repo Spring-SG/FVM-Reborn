@@ -41,6 +41,7 @@ btn6.button_index = 3
 btn6.sprite_index = spr_packageselect_btn_6
 
 hover_card_index = -1; // 当前悬停的卡片索引
+hover_locked_card_id = ""; // 当前悬停的未解锁卡片 id（只出「解锁方式」提示）
 hover_weapon_index = -1
 hover_gem_index = -1
 hover_material_index = -1

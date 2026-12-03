@@ -144,6 +144,7 @@ if package_button_select == 1 {
     // 绘制所有已注册的植物卡片
     var card_index = 0;
     hover_card_index = -1; // 重置悬停卡片索引
+    hover_locked_card_id = ""; // 未解锁卡片的悬停 id（只用来出提示，不响应点击）
     
     for(var i = 0; i < ds_list_size(global.player_deck); i += 2) {
         var card_id = global.player_deck[| i];
@@ -195,24 +196,27 @@ if package_button_select == 1 {
 				if level > 0{
 					draw_sprite_ext(spr_star_slot,  level - 1,  card_x-25,  card_y-35, 0.7, 0.7, 0, c_white, 1);
 				}
-                // 检查鼠标是否悬停在卡片上
-                var spr_width = 84;
-                var spr_height = 96;
-                
-				var hover_card_x = x-354 + col * 84;
-				var hover_card_y = y-359+row * 96 - y_offset;
-				
-                if (point_in_rectangle(mouse_x, mouse_y, 
-                                      hover_card_x - spr_width/2, hover_card_y - spr_height/2,
-                                      hover_card_x + spr_width/2, hover_card_y + spr_height/2))
-				&& mouse_y > y-405 && mouse_y < y + 385{
-                    hover_card_index = card_index;
-                }
             } else {
                 // 未解锁的卡片使用灰色滤镜
 				draw_sprite_ext(card_slot_sprite(card_id), 0, card_x, card_y-3, 0.25, 0.25, 0, c_gray, 1);
 				card_data = card_data_shapes[| card_shape]
                 draw_sprite_ext(card_data[? "sprite"], 0, card_x, card_y+15, 0.7, 0.7, 0, c_gray, 1);
+            }
+
+            // 悬停判定：已解锁的记 hover_card_index（可点击），未解锁的单独记 id（只出解锁提示，
+            // 不能让 hover_card_index 命中，否则左键会去开一个没有存档数据的卡片编辑菜单）
+            var spr_width = 84;
+            var spr_height = 96;
+
+			var hover_card_x = x-354 + col * 84;
+			var hover_card_y = y-359+row * 96 - y_offset;
+
+            if (point_in_rectangle(mouse_x, mouse_y, 
+                                  hover_card_x - spr_width/2, hover_card_y - spr_height/2,
+                                  hover_card_x + spr_width/2, hover_card_y + spr_height/2))
+			&& mouse_y > y-405 && mouse_y < y + 385{
+                if (is_unlocked) hover_card_index = card_index;
+                else hover_locked_card_id = card_id;
             }
             
             card_index++;
@@ -225,15 +229,23 @@ if package_button_select == 1 {
 	draw_set_alpha(1)
     
     // 绘制悬停提示
-    if (hover_card_index != -1 && !instance_exists(obj_craft_bg)) {
-        // 获取鼠标位置
-        var tooltip_x = mouse_x + 15;
-        var tooltip_y = mouse_y + 15;
-		
-		var tooltip_text = "左键点击调节卡片\n右键点击查看情报"
-        
+    if (!instance_exists(obj_craft_bg)) {
 		// 悬浮提示：切换物品时框尺寸非线性过渡（tooltip_set / tooltip_draw）
-		tooltip_set(tooltip_x, tooltip_y, tooltip_text, 1);
+        if (hover_card_index != -1) {
+			// 获取鼠标位置
+			var tooltip_x = mouse_x + 15;
+			var tooltip_y = mouse_y + 15;
+
+			var tooltip_text = "左键点击调节卡片\n右键点击查看情报"
+
+			tooltip_set(tooltip_x, tooltip_y, tooltip_text, 1);
+        }
+		else if (hover_locked_card_id != "") {
+			// 未解锁的卡片：告诉玩家去哪一关解锁（查 scripts/card_unlock_table 的常量表，
+			// 不读关卡文件；不在关卡里解锁的卡由 card_unlock_location 返回「商店购买」）
+			tooltip_set(mouse_x + 15, mouse_y + 15,
+				"解锁方式：" + card_unlock_location(hover_locked_card_id), 1);
+		}
     }
 }
 else if package_button_select == 2 {

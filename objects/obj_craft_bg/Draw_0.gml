@@ -328,6 +328,24 @@ else if button_select == 1{
 				draw_text(x-305,y+40,"使用了高级水晶")
 			}
 		}
+
+		// 当前星级的数值（合成屋口径：当前星级 = max_level），只画这一档。
+		// 位置贴着强化槽右侧的空白纸面（左边是卡片/宝石强化页签，写太靠左会被页签盖住）；
+		// 纸面是浅色，用黑字
+		var gem_star = get_gem_max_level(weapon_id)
+		var gem_stat_rows = gem_stat_lines(weapon_id, gem_star)
+		if (array_length(gem_stat_rows) > 0) {
+			draw_set_font(font_yuan)
+			draw_set_halign(fa_left)
+			draw_set_valign(fa_top)
+			draw_set_colour(c_black)
+			draw_text(x-165, y-10, "当前星级：" + string(gem_star))
+			for (var gi = 0; gi < array_length(gem_stat_rows); gi++) {
+				draw_text(x-165, y+24 + gi * 34, gem_stat_rows[gi])
+			}
+			draw_set_colour(c_white)
+			draw_set_font(font_yuan)
+		}
 	}
 }
 

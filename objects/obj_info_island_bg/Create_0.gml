@@ -23,6 +23,10 @@ hover_card_index = -1; // 当前悬停的卡片索引
 hover_weapon_index = -1
 select_card_index = -1
 
+// 关卡页（页签 3）的首通奖励：点选关卡时读一次关卡文件，之后只画这份缓存
+level_reward_id = ""     // 缓存对应的关卡 id
+level_reward_rows = []   // 首通奖励的文本行（读取失败时是空数组 → 不显示）
+
 view_card_level = 0
 view_card_shape = 0
 view_card_skill = 0

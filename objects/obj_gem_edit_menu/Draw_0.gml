@@ -28,5 +28,27 @@ if not info_got{
 }
 draw_set_font(font_number);
 draw_text(x,y+(-70)*pop_s,$"{target_current_info}/{target_max_info}")
+
+// 当前星级的数值：只画这一档，不铺开全部星级。
+// 背包里的当前星级是 level，target_current_info 的初值就是 level；
+// 上下调星级时按调到的档预览（确认后才写回存档）。
+var _gem_id = global.save_data.unlocked_gems[target_card_index].id
+var _stat_rows = gem_stat_lines(_gem_id, target_current_info)
+if (array_length(_stat_rows) > 0) {
+	draw_set_font(font_yuan)
+	draw_set_halign(fa_left)
+	draw_set_valign(fa_top)
+	draw_set_color(c_white)
+	// 整块按最宽一行居中（行内仍左对齐，逐行居中会显得参差）
+	var _stat_w = 0
+	for (var _wi = 0; _wi < array_length(_stat_rows); _wi++) {
+		_stat_w = max(_stat_w, string_width(_stat_rows[_wi]))
+	}
+	var _stat_x = x - _stat_w / 2
+	var _stat_y = y - 40
+	for (var _si = 0; _si < array_length(_stat_rows); _si++) {
+		draw_text(_stat_x, _stat_y + _si * 32, _stat_rows[_si])
+	}
+}
 draw_set_font(font_yuan);
 draw_set_alpha(1)

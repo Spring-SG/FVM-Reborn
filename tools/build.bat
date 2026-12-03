@@ -6,6 +6,7 @@ rem  流程：
 rem    [1] 重跑数据表生成脚本
 rem          tools\gen_level_hashes.py   关卡哈希表
 rem          tools\gen_sprite_trim.py    敌人贴图包围盒表
+rem          tools\gen_card_unlock_table.py  卡片解锁关卡表（背包里未解锁卡片的解锁方式）
 rem    [2] 清理上一次的构建产物
 rem          <父目录>\output\FVM-reborn  上一次的 data.win / exe / dll
 rem          build_out\*.zip, *.log
@@ -143,6 +144,8 @@ set "PYTHONIOENCODING=gbk:replace"
 call :run_py "tools\gen_level_hashes.py" "关卡哈希表"
 if errorlevel 1 goto :fail
 call :run_py "tools\gen_sprite_trim.py" "敌人贴图包围盒表"
+if errorlevel 1 goto :fail
+call :run_py "tools\gen_card_unlock_table.py" "卡片解锁关卡表"
 if errorlevel 1 goto :fail
 
 rem ---------------------------------------------------------------------------
