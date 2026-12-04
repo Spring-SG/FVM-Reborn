@@ -7,7 +7,8 @@ else{
 }
 attack_timer ++
 //x += move_speed
-if attack_timer == 2{
+// shape2 的伤害已由 obj_oden_pot 的用户事件 1 直接结算，这里跳过碰撞判定，只播动画
+if attack_timer == 2 && shape < 2{
 	with obj_enemy_parent{
 		if place_meeting(x,y,other){
 

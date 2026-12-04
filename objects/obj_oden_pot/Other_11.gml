@@ -38,6 +38,19 @@ if shape < 2{
 	}
 }
 else{
+	// shape2：范围伤害在这里直接结算，子弹只负责播动画（不再走逐帧精确碰撞遮罩）
+	// 范围：所有行中本体左右 100 像素内的敌人，或本行左右 10 格内的敌人
+	var _px_range = 100
+	var _cell_range = 10 * global.grid_cell_size_x
+	with(obj_enemy_parent){
+		if (hp > 0 && can_hit(other.target_type,target_type) && ((abs(x - other.x) <= _px_range) || (grid_row == other.grid_row && abs(x - other.x) <= _cell_range))){
+			global.audio.play(hit_sound,0,0)
+			damage_amount = other.atk
+			damage_type = "pierce"
+			event_user(0)
+		}
+	}
+	
 	var inst4 = instance_create_depth(x,y-45,depth-500,obj_odenpot_bullet_vertical)
 	global.audio.play(snd_coffee_pot_attack,0,0)
 	inst4.damage = atk
@@ -45,4 +58,5 @@ else{
 	inst4.shape = shape
 	inst4.row = grid_row
 	inst4.start_col = grid_col
+	inst4.sprite_index = spr_odenpot_bullet_2
 }
