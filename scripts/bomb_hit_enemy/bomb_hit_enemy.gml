@@ -7,19 +7,20 @@
 /// @param {Real} _ash_sprite 灰烬固定贴图（-1 = 沿用被炸对象的贴图）
 /// @param {Bool} _ignore_immune true = 不看免疫灰烬，只要血比伤害多就只掉血
 /// @param {Bool} _drop_flame 命中是否掉一簇火苗（美食烟花）
+/// @returns {Bool} true = 还活着（只掉血 / into_act / BOSS），false = 已被灰烬摧毁
 function bomb_hit_enemy(_src, _damage, _ash_sprite = -1, _ignore_immune = false, _drop_flame = false)
 {
 	if (is_boss) {
 		// BOSS 不参与斩杀，也不铺灰烬，只吃伤害
 		hp -= _damage;
 		event_user(0);
-		return;
+		return true;
 	}
 
 	if (hp <= 0) {
 		// 血已经空了：直接清除斩杀，不再生成灰烬特效
 		instance_destroy();
-		return;
+		return false;
 	}
 
 	if (variable_instance_exists(_src, "can_mouse_list")
@@ -27,7 +28,7 @@ function bomb_hit_enemy(_src, _damage, _ash_sprite = -1, _ignore_immune = false,
 		&& !can_dropped
 		&& variable_instance_exists(id, "into_act")) {
 		into_act();
-		return;
+		return true;
 	}
 
 	var _only_damage = _ignore_immune ? (hp > _damage) : (immune_to_ash && hp > _damage);
@@ -63,4 +64,7 @@ function bomb_hit_enemy(_src, _damage, _ash_sprite = -1, _ignore_immune = false,
 			_flame.value = 25;
 		}
 	}
+
+	// 已经被灰烬摧毁的目标不能再吃第二段伤害
+	return _only_damage;
 }

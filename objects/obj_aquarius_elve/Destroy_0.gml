@@ -1,12 +1,21 @@
-/// 水瓶座精灵：炸弹口径的范围伤害（3 格直线 + 100px 竖带，4 形态竖带覆盖整列）
-var _rects = [[3 * global.grid_cell_size_x, 0], [100, 2]];
+/// 水瓶座精灵：横向、纵向各自结算一次伤害
+/// （同一行 3 格内一次，100px 竖带一次，4 形态竖带覆盖整列；十字中心的目标会吃两次）
+var _segments = [
+	[[3 * global.grid_cell_size_x, 0]],
+	[[100, 2]]
+];
 if (shape >= 3) {
-	_rects = [[3 * global.grid_cell_size_x, 0], [100, global.grid_rows]];
+	_segments[1] = [[100, global.grid_rows]];
 }
 
 with (obj_enemy_parent) {
-	if (bomb_in_blast(other, x, grid_row, _rects)) {
-		bomb_hit_enemy(other, other.atk, -1, false, false);
+	for (var _s = 0; _s < array_length(_segments); _s++) {
+		if (bomb_in_blast(other, x, grid_row, _segments[_s])) {
+			// 第一段就把目标打没了的话，不再补第二段
+			if (!bomb_hit_enemy(other, other.atk, -1, false, false)) {
+				break;
+			}
+		}
 	}
 }
 
