@@ -1,4 +1,5 @@
-var target = find_priority_enemy()
+/// 发射咖喱炮弹：目标格统一取自战斗索敌表（依然只锁定格子，不锁定敌人本身）
+var target = tg_curry_target()
 if target != noone{
 	var inst = instance_create_depth(x,y-90,depth-1,obj_currylobstercannon_bullet)
 	inst.target_col = target.col

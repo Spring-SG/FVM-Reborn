@@ -9,16 +9,8 @@ var current_flash_speed = flash_speed
 if is_slowdown{
 	current_flash_speed *= 2
 }
-//检测屏幕上是否有敌人
-var has_enemy = false
-if instance_exists(obj_enemy_parent){
-	with obj_enemy_parent{
-		if can_target_on(other.target_type,target_type){
-			has_enemy = true
-			break
-		}
-	}
-}
+//检测屏幕上是否有敌人（查索敌表，不遍历敌人）
+var has_enemy = (tg_takoyaki_target() != noone)
 
 //攻击逻辑
 if (has_enemy) {

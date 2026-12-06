@@ -41,6 +41,10 @@ global.grid_offset_y = 228
 global.grid_cols = global.level_file.map_cols
 global.grid_rows = global.level_file.map_rows
 
+// 战斗索敌：全场每帧只遍历一次敌人，结果写进 tg_* 表供卡片/子弹查询
+// 必须放在 grid_* 赋值之后 —— obj_battle_targeting 的 Create 会用到 grid_rows / grid_cols
+instance_create_depth(0, 0, 0, obj_battle_targeting);
+
 // 飞碟鼠技能3的全场减伤比例（0 = 无减免）；每场战斗开始一律清零，避免跨局残留
 global.enemy_damage_reduction = 0
 
