@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"task_cat_notice",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"task_cat_notice",
+  "parent":{
+    "name":"Scripts",
+    "path":"folders/Scripts.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

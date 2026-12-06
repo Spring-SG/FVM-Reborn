@@ -19,6 +19,7 @@ if not disabled{
 	with obj_task_bg{
 		refresh_task_list()
 	}
+	task_cat_notice_refresh()   // 领完可能又解锁了下一条任务，重算三个分类的红点
 	global.audio.play(snd_button,0,0)
 	show_notice("奖励已领取",60)
 }

@@ -8,6 +8,7 @@ target_task_index = -1
 y_offset = 0
 
 current_task_list = []
+task_cat_notice = [false,false,false]   // 三个分类按钮的红点状态（见 scripts/task_cat_notice）
 
 instance_create_depth(x+680,y-450,depth-1,obj_closetask_btn)
 instance_create_depth(x+300,y+400,depth-1,obj_task_claim_btn)
@@ -83,3 +84,9 @@ function refresh_task_list(){
 // 整块面板的进出场过渡（实现在 scripts/GuiStack/GuiStack.gml）
 panel_anim_init(id, 0.28, 0.18, 260)
 panel_anim_kids(id, [obj_closetask_btn, obj_task_claim_btn, obj_task_line_bg, obj_task_select_btn])
+
+// 打开任务菜单：检查一次三类任务的红点。
+// 先跑一遍 check_card_upgrade —— 「增强实力」这类强化任务只在 refresh_task_list 里结算，
+// 不在这里补一次，刚强化完卡片就打开菜单会看不到支线红点。
+check_card_upgrade()
+task_cat_notice_refresh()
