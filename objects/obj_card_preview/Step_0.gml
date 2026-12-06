@@ -4,7 +4,9 @@ platform_shift_x = 0;
 platform_shift_y = 0;
 var logical_col = -1;
 var logical_row = -1;
-var grid_pos_visual = get_grid_position_from_world(mouse_x, mouse_y);
+// 与 obj_card_slot 的种植判定保持一致：目标格取鼠标下方 50px 那一格
+var place_y = mouse_y + 50;
+var grid_pos_visual = get_grid_position_from_world(mouse_x, place_y);
 var direct_in_platform = false;
 
 with (obj_platform) {
@@ -12,7 +14,7 @@ with (obj_platform) {
     var shift_x = is_axis_x ? visual_x_shift : 0;
     var shift_y = (!is_axis_x) ? visual_y_shift : 0;
     var adj_x = mouse_x - shift_x;
-    var adj_y = mouse_y - shift_y;
+    var adj_y = place_y - shift_y;
     var grid_pos_adj = get_grid_position_from_world(adj_x, adj_y);
 
     var c_off = is_axis_x ? current_offset : 0;

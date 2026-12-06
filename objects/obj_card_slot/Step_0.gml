@@ -145,7 +145,9 @@ if (is_selected) {
         var platform_shift_y = 0;
         var logical_col = -1;
         var logical_row = -1;
-        var grid_pos_visual = get_grid_position_from_world(mouse_x, mouse_y);
+        // 种植判定用的 Y：在鼠标位置下移 50px（卡片视觉主体的落点），预览精灵仍跟随鼠标
+        var place_y = mouse_y + 50;
+        var grid_pos_visual = get_grid_position_from_world(mouse_x, place_y);
         var direct_in_platform = false;
 
         with (obj_platform) {
@@ -153,7 +155,7 @@ if (is_selected) {
             var shift_x = is_axis_x ? visual_x_shift : 0;
             var shift_y = (!is_axis_x) ? visual_y_shift : 0;
             var adj_x = mouse_x - shift_x;
-            var adj_y = mouse_y - shift_y;
+            var adj_y = place_y - shift_y;
             var grid_pos_adj = get_grid_position_from_world(adj_x, adj_y);
 
             var c_off = is_axis_x ? current_offset : 0;
