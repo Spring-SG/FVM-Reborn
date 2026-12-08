@@ -30,3 +30,9 @@ if pressed{
 	//	draw_set_color(c_white)
 	//	draw_text(room_width / 2, room_height / 2, "加载中……");
 }
+
+// 探险营地「探险港口」按钮上方的引导提示：点过一次港口按钮后永久消失（见 scripts/camp_port_tip）
+// 位置取包围盒：按钮精灵原点不在正中，直接用包围盒上沿 / 中心比按 sprite 尺寸算更贴美术边缘
+if (target_level_id == "camp_port" && bbox_top < bbox_bottom){
+	camp_port_tip_draw((bbox_left + bbox_right) / 2, bbox_top)
+}

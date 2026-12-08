@@ -1469,6 +1469,7 @@
     {"id":{"name":"boss_init","path":"scripts/boss_init/boss_init.yy",},},
     {"id":{"name":"boss_registry","path":"scripts/boss_registry/boss_registry.yy",},},
     {"id":{"name":"Camera_Shock","path":"scripts/Camera_Shock/Camera_Shock.yy",},},
+    {"id":{"name":"camp_port_tip","path":"scripts/camp_port_tip/camp_port_tip.yy",},},
     {"id":{"name":"can_place_at_position","path":"scripts/can_place_at_position/can_place_at_position.yy",},},
     {"id":{"name":"can_target_on","path":"scripts/can_target_on/can_target_on.yy",},},
     {"id":{"name":"card_created","path":"scripts/card_created/card_created.yy",},},

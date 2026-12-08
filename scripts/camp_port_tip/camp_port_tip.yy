@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"camp_port_tip",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"camp_port_tip",
+  "parent":{
+    "name":"Scripts",
+    "path":"folders/Scripts.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

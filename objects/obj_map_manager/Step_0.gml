@@ -85,4 +85,8 @@ if current_map_id != global.map_id && ds_map_exists(global.maps_map, global.map_
 		inst.pre_level_require = button_struct.pre_level_require
 		inst.sprite_index = button_struct.button_spr
 	}
+	//切换地图时也要做一次检查
+	island_notice_try_show()
+	task_tip_check()
+	camp_port_tip_check()
 }

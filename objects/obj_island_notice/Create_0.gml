@@ -5,10 +5,12 @@ bg = spr_battle_escape_menu;
 width = sprite_get_width(bg);
 height = sprite_get_height(bg);
 
-// 按钮定义（x 偏移, 文字, 点击框宽, 点击框高）
+// 按钮定义（x 偏移, 文字, 点击框宽, 点击框高, 动作）
+// 动作 "goto" = 关窗并打开世界地图，"close" = 只关窗；
+// 具体布局由 island_notice_buttons(key) 在创建后覆盖（如「探险营地」只有「我知道了」一个按钮）
 buttons = [
-    [-95, "立即前往", 128, 40],
-    [ 95, "知道了",   128, 40]
+    [-95, "立即前往", 128, 40, "goto"],
+    [ 95, "知道了",   128, 40, "close"]
 ];
 
 selected_button = -1;
