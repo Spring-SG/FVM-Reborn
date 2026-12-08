@@ -27,7 +27,7 @@ if shape >= 1{
 }
 
 // ========== 炸弹通用参数（obj_bomb_card_parent）==========
-bomb_rects = [[250, 1]];              // 3*4：横向 250px、上下各 1 行
+bomb_rects = [[200, 1]];              // 3*4：横向 250px、上下各 1 行
 bomb_clear_ladder = true;
 bomb_ash_sprite = -1;
 bomb_ignore_immune = false;

@@ -39,7 +39,7 @@ wake_timer = 0
 // ========== 炸弹通用参数（obj_bomb_card_parent）==========
 bomb_rects = [];                      // 0/1 形态只做全屏冰冻，不按范围炸
 if (shape == 2) {
-	bomb_rects = [[250, 1]];
+	bomb_rects = [[200, 1]];
 }
 bomb_clear_ladder = false;
 bomb_ash_sprite = spr_mouse_ice_death; // 冰冻碎屑
