@@ -9,6 +9,8 @@
 ///   unlock gem <gem_id> [level]
 ///   complete_level <level_id>
 ///   edit card <card_id> [level|shape|skill|max_level|max_shape <值>] ...
+///   summon card <card_id> [行] [列]    战斗内：在格子生成卡片（不能出地图）
+///   summon enemy <enemy_id> [行] [列]  战斗内：在格子生成敌人（可出地图；BOSS 走 obj_battle 的 debug 逻辑）
 ///   debug
 ///   unlock_all
 ///   help / clear
@@ -142,6 +144,8 @@ function console_usage() {
 		"unlock gem <gem_id> [level]            解锁宝石（上限 15，省略=该宝石数据上限）",
 		"complete_level <level_id>              标记关卡已通关",
 		"edit card <card_id> [level|shape|skill|max_level|max_shape <值>] ...   编辑卡片，不带参数显示当前数据",
+		"summon card <card_id> [行] [列]        战斗内生成卡片（不填行列 = 鼠标所在格子，不能出地图）",
+		"summon enemy <enemy_id> [行] [列]       战斗内生成敌人（不填 = 鼠标所在格子，可出地图；BOSS 走 debug 逻辑）",
 		"debug                                  切换 global.debug",
 		"unlock_all                             重置为测试版初始存档（unlock_all）",
 		"clear                                  清空控制台输出",
@@ -178,7 +182,7 @@ function console_common_prefix(_array) {
 function console_complete_candidates(_tokens) {
 	var _n = array_length(_tokens);
 	if (_n == 0) {
-		return ["help", "give", "unlock", "complete_level", "edit", "debug", "unlock_all", "clear"];
+		return ["help", "give", "unlock", "complete_level", "edit", "summon", "debug", "unlock_all", "clear"];
 	}
 
 	var _cmd = string_lower(_tokens[0]);
@@ -215,6 +219,16 @@ function console_complete_candidates(_tokens) {
 			return _ids;
 		}
 		return ["level", "shape", "skill", "max_level", "max_shape"];
+	}
+
+	if (_cmd == "summon") {
+		if (_n == 1) return ["card", "enemy"];
+		if (_n == 2) {
+			var _sub_summon = string_lower(_tokens[1]);
+			if (_sub_summon == "card")  return ds_map_keys_to_array(global.plant_registry);
+			if (_sub_summon == "enemy") return ds_map_keys_to_array(global.enemy_map);
+		}
+		return [];
 	}
 
 	return [];
@@ -544,6 +558,180 @@ function console_cmd_unlock_all(_out) {
 	array_push(_out, "已执行 unlock_all()（测试版初始存档，会覆盖卡牌养成进度）");
 }
 
+// ── summon（战斗内调试生成）────────────────────────────────────────────────
+/// @function console_battle_ready(_out)
+/// @desc summon 类指令的公共前置检查：必须已经在战斗中（网格 / 地形都已建好）。
+///       在菜单 / 地图房间敲 summon 会走到这里，直接给一句人话而不是崩在 ds_grid_get 上。
+/// @return {bool}
+function console_battle_ready(_out) {
+	if (!instance_exists(obj_battle)
+		|| !variable_global_exists("grid_plants") || !ds_exists(global.grid_plants, ds_type_grid)
+		|| !variable_global_exists("grid_terrains") || !is_array(global.grid_terrains)) {
+		array_push(_out, "[错误] 该指令只能在战斗中使用（当前房间没有战斗网格）");
+		return false;
+	}
+	return true;
+}
+
+/// @function console_summon_cell(_row_s, _col_s, _out)
+/// @desc 解析 summon 的行列参数（用户按 1 基输入：第 1 行 = 网格第 0 行）
+///       两个都给 → 用给定的行列；都不给 → 取鼠标所在格子；只给一个 → 报错。
+/// @return {struct} {ok, col, row, from_mouse}
+function console_summon_cell(_row_s, _col_s, _out) {
+	var _res = { ok: false, col: 0, row: 0, from_mouse: false };
+
+	if (is_undefined(_row_s) && is_undefined(_col_s)) {
+		var _mouse_grid = get_grid_position_from_world(mouse_x, mouse_y);
+		_res.col = _mouse_grid.col;
+		_res.row = _mouse_grid.row;
+		_res.from_mouse = true;
+		_res.ok = true;
+		return _res;
+	}
+	if (is_undefined(_row_s) || is_undefined(_col_s)) {
+		array_push(_out, "[错误] 行与列要同时给出（或都不给，默认取鼠标所在格子）");
+		return _res;
+	}
+
+	var _row = console_to_int(_row_s, undefined);
+	var _col = console_to_int(_col_s, undefined);
+	if (is_undefined(_row) || is_undefined(_col)) {
+		array_push(_out, "[错误] 行 / 列必须是整数：" + string(_row_s) + " " + string(_col_s));
+		return _res;
+	}
+
+	_res.row = _row - 1;
+	_res.col = _col - 1;
+	_res.ok = true;
+	return _res;
+}
+
+/// @function console_in_grid(col, row)
+/// @desc 0 基格子是否落在地图内
+function console_in_grid(col, row) {
+	return (col >= 0 && col < global.grid_cols && row >= 0 && row < global.grid_rows);
+}
+
+/// @function console_cmd_summon_card(_args, _out)
+/// @desc summon card <card_id> [行] [列]
+///       走和手动种植完全相同的创建流程：instance_create_depth → calculate_plant_depth
+///       → card_created → 回写 depth（少一步深度就会压在别的卡后面）。
+///       只拦「出地图」，地形 / 同格重叠不拦（调试用）。
+function console_cmd_summon_card(_args, _out) {
+	var _id = console_arg(_args, 0);
+	if (is_undefined(_id)) {
+		array_push(_out, "用法：summon card <card_id> [行] [列]（不填行列 = 鼠标所在格子，行列从 1 开始）");
+		return;
+	}
+	if (_id == "?") {
+		array_push(_out, "卡片 ID：" + console_ds_keys(global.plant_registry, 40));
+		return;
+	}
+	if (!console_battle_ready(_out)) return;
+
+	if (!ds_map_exists(global.plant_registry, _id)) {
+		array_push(_out, "[错误] 未找到卡片：" + _id + "（用 summon card ? 列出全部）");
+		return;
+	}
+	// 卡片对象只在 slots_init 的 register_card 里登记，plant_registry 里没有 obj
+	var _card_data = deck_get_card_data(_id, 0);
+	if (_card_data == noone) {
+		array_push(_out, "[错误] 卡片 " + _id + " 在 slots_init 里没有登记对象，无法生成");
+		return;
+	}
+
+	var _cell = console_summon_cell(console_arg(_args, 1), console_arg(_args, 2), _out);
+	if (!_cell.ok) return;
+
+	if (!console_in_grid(_cell.col, _cell.row)) {
+		array_push(_out, "[错误] 目标格子在地图外（行 1.." + string(global.grid_rows)
+			+ "，列 1.." + string(global.grid_cols) + "）；卡片不能生成在地图外");
+		if (_cell.from_mouse) {
+			array_push(_out, "  鼠标当前不在战斗网格上（mouse "
+				+ string(round(mouse_x)) + ", " + string(round(mouse_y)) + "）");
+		}
+		return;
+	}
+
+	var _world = get_world_position_from_grid(_cell.col, _cell.row);
+	var _inst  = instance_create_depth(_world.x, _world.y, 0, _card_data[? "obj"]);
+	var _depth = calculate_plant_depth(_cell.col, _cell.row, _inst.plant_type);
+	card_created(_inst, _cell.col, _cell.row);
+	_inst.depth = _depth;
+
+	// 和手动种植一致的落点特效（地面 / 水面）
+	var _terrain = global.grid_terrains[_cell.row][_cell.col].type;
+	if (_terrain == "normal") {
+		instance_create_depth(_world.x, _world.y, -2, obj_place_effect);
+		global.audio.play(snd_place1, 0, 0);
+	} else if (_terrain == "water") {
+		var _fx = instance_create_depth(_world.x, _world.y + 20, -2500, obj_place_effect);
+		_fx.sprite_index = spr_enter_water_effect;
+		global.audio.play(snd_enter_water, 0, 0);
+	}
+
+	var _lim  = console_card_limits(_id);
+	var _name = _lim.exists ? string(_lim.name) : _id;
+	array_push(_out, "已在第 " + string(_cell.row + 1) + " 行第 " + string(_cell.col + 1) + " 列生成 "
+		+ _name + "（" + _id + "）" + (_cell.from_mouse ? "，位置取鼠标所在格子" : ""));
+	if (_terrain == "obstacle") {
+		array_push(_out, "  注意：该格子是障碍地形（手动种植会被拦住，这里不拦）");
+	}
+}
+
+/// @function console_cmd_summon_enemy(_args, _out)
+/// @desc summon enemy <enemy_id> [行] [列]
+///       普通鼠军：按格子坐标生成（允许出地图），落点沿用 debug 键的口径
+///       （格子中心 x、y+38、depth 0）；不给行列则取鼠标所在格子。
+///       BOSS：完全照 obj_battle 的 debug 逻辑（N 键）——忽略行列，随机行 + 第 10 列，
+///       x-80 / y+33 / depth -200，并让 obj_battle.boss_count++（BOSS 血条的错位依赖它）。
+function console_cmd_summon_enemy(_args, _out) {
+	var _id = console_arg(_args, 0);
+	if (is_undefined(_id)) {
+		array_push(_out, "用法：summon enemy <enemy_id> [行] [列]（不填行列 = 鼠标所在格子，行列从 1 开始）");
+		return;
+	}
+	if (_id == "?") {
+		array_push(_out, "敌人 ID：" + console_ds_keys(global.enemy_map, 40));
+		return;
+	}
+	if (!console_battle_ready(_out)) return;
+
+	if (!ds_map_exists(global.enemy_map, _id)) {
+		array_push(_out, "[错误] 未找到敌人：" + _id + "（用 summon enemy ? 列出全部）");
+		return;
+	}
+	var _data = global.enemy_map[? _id];
+	if (!is_struct(_data) || !struct_exists(_data, "_obj")) {
+		array_push(_out, "[错误] 敌人 " + _id + " 的注册数据不完整（缺 _obj），无法生成");
+		return;
+	}
+	var _name = struct_exists(_data, "name") ? string(_data.name) : _id;
+
+	if (enemy_is_boss(_id)) {
+		var _boss_row = irandom_range(0, global.grid_rows - 1);
+		var _boss_pos = get_world_position_from_grid(10, _boss_row);
+		instance_create_depth(_boss_pos.x - 80, _boss_pos.y + 33, -200, _data._obj);
+		with (obj_battle) {
+			boss_count++;
+		}
+		array_push(_out, "已生成 BOSS " + _name + "（" + _id + "）：随机第 " + string(_boss_row + 1) + " 行"
+			+ "（BOSS 按 debug 逻辑从第 10 列外侧进场，行列参数已忽略）");
+		return;
+	}
+
+	var _cell = console_summon_cell(console_arg(_args, 1), console_arg(_args, 2), _out);
+	if (!_cell.ok) return;
+
+	var _pos     = get_world_position_from_grid(_cell.col, _cell.row);
+	var _outside = !console_in_grid(_cell.col, _cell.row);
+	instance_create_depth(_pos.x, _pos.y + 38, 0, _data._obj);
+
+	array_push(_out, "已生成 " + _name + "（" + _id + "）：第 " + string(_cell.row + 1) + " 行第 "
+		+ string(_cell.col + 1) + " 列" + (_cell.from_mouse ? "（鼠标所在格子）" : "")
+		+ (_outside ? "  ⚠ 该格在地图外（敌人允许）" : ""));
+}
+
 // ── 入口 ───────────────────────────────────────────────────────────────────
 /// @function console_run(_input)
 /// @desc 执行一行控制台输入，返回输出行数组
@@ -597,6 +785,20 @@ function console_run(_input) {
 			}
 			array_delete(_args, 0, 1);
 			console_cmd_edit_card(_args, _out);
+			break;
+		}
+
+		case "summon": {
+			var _sub_summon = console_arg(_args, 0);
+			if (is_undefined(_sub_summon)) {
+				array_push(_out, "用法：summon card|enemy <id> [行] [列]");
+				break;
+			}
+			_sub_summon = string_lower(_sub_summon);
+			array_delete(_args, 0, 1);
+			if (_sub_summon == "card")       console_cmd_summon_card(_args, _out);
+			else if (_sub_summon == "enemy") console_cmd_summon_enemy(_args, _out);
+			else array_push(_out, "[错误] summon 后面只能跟 card / enemy");
 			break;
 		}
 
