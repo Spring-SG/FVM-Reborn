@@ -14,7 +14,8 @@ if timer mod 3 == 0 && not can_destroy{
 	image_index = floor(timer/5) mod 6
 	with obj_enemy_parent{
 		if (grid_col == other.grid_pos.col && grid_row == other.grid_pos.row && can_hit(other.target_type,target_type)){
-			if hp > other.damage{
+			// BOSS 只吃伤害，不参与灰烬斩杀（同炸弹卡 bomb_hit_enemy 口径）
+			if is_boss || hp > other.damage{
 				hp -= other.damage
 				event_user(0)
 			}

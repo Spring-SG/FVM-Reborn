@@ -8,7 +8,8 @@ if shape < 1{
 			// 边路强化：火焰位于第0行或最后一行时，本路伤害翻倍，其他路不变
 			var _dmg = other.damage
 			if ((other.grid_row == 0 || other.grid_row == global.grid_rows - 1) && grid_row == other.grid_row) _dmg *= 2
-			if hp > _dmg{
+			// BOSS 只吃伤害，不参与灰烬斩杀（同炸弹卡 bomb_hit_enemy 口径）
+			if is_boss || hp > _dmg{
 				global.audio.play(snd_fire_hit,0,0)
 				damage_amount = _dmg
 				damage_type = other.damage_type
@@ -35,7 +36,8 @@ else{
 			// 边路强化：火焰位于第0行或最后一行时，本路伤害翻倍，其他路不变
 			var _dmg = other.damage
 			if ((other.grid_row == 0 || other.grid_row == global.grid_rows - 1) && grid_row == other.grid_row) _dmg *= 2
-			if hp > _dmg{
+			// BOSS 只吃伤害，不参与灰烬斩杀（同炸弹卡 bomb_hit_enemy 口径）
+			if is_boss || hp > _dmg{
 				global.audio.play(snd_fire_hit,0,0)
 				damage_amount = _dmg
 				damage_type = other.damage_type

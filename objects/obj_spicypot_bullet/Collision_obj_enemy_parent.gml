@@ -5,7 +5,8 @@ if ds_list_find_index(hitted_enemy,other.id) == -1 && !disabled{
 		var _dmg = damage
 		if ((row == 0 || row == global.grid_rows - 1) && other.grid_row == row) _dmg *= 2
 		with(other){
-			if hp > _dmg{
+			// BOSS 只吃伤害，不参与灰烬斩杀（同炸弹卡 bomb_hit_enemy 口径）
+			if is_boss || hp > _dmg{
 				global.audio.play(snd_fire_hit,0,0)
 				damage_amount = _dmg
 				damage_type = other.damage_type
