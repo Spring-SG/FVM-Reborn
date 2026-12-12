@@ -146,7 +146,7 @@ if (is_selected) {
         var logical_col = -1;
         var logical_row = -1;
         // 种植判定用的 Y：在鼠标位置下移 50px（卡片视觉主体的落点），预览精灵仍跟随鼠标
-        var place_y = mouse_y + 50;
+        var place_y = mouse_y + 35;
         var grid_pos_visual = get_grid_position_from_world(mouse_x, place_y);
         var direct_in_platform = false;
 

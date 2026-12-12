@@ -5,7 +5,7 @@ platform_shift_y = 0;
 var logical_col = -1;
 var logical_row = -1;
 // 与 obj_card_slot 的种植判定保持一致：目标格取鼠标下方 50px 那一格
-var place_y = mouse_y + 50;
+var place_y = mouse_y + 35;
 var grid_pos_visual = get_grid_position_from_world(mouse_x, place_y);
 var direct_in_platform = false;
 
