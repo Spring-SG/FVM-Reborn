@@ -17,3 +17,8 @@ mouse_id = "face_cookie"
 flame_collect = 0
 
 current_grid_type = ""
+
+// 障碍格占用记录（存活时占格，Destroy / Room End 时还原）
+obstacle_col = -1
+obstacle_row = -1
+grid_claimed = false
