@@ -48,7 +48,7 @@ function gem_stat_label(_key) {
 		case "star_amount":         return "星星数量";
 		case "max_time":            return "持续时间";
 		case "flame_value":
-		case "value":               return "火苗价值";
+		case "value":               return "火苗产量";
 		case "flame_amount":        return "火苗数量";
 		case "ice_time":            return "减速时间";
 		case "hp_increase":         return "生命值";
@@ -65,7 +65,7 @@ function gem_stat_label(_key) {
 /// @description 数据字段 → 单位后缀（没有单位返回空串）
 function gem_stat_unit(_key) {
 	switch (_key) {
-		case "range":               return "格";
+		case "range":               return "行";
 		case "cooldown":
 		case "first_cooldown":
 		case "max_time":

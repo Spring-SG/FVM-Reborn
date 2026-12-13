@@ -339,9 +339,9 @@ else if button_select == 1{
 			draw_set_halign(fa_left)
 			draw_set_valign(fa_top)
 			draw_set_colour(c_black)
-			draw_text(x-165, y-10, "当前星级：" + string(gem_star))
+			//draw_text(x-185, y-10, "当前星级：" + string(gem_star))
 			for (var gi = 0; gi < array_length(gem_stat_rows); gi++) {
-				draw_text(x-165, y+24 + gi * 34, gem_stat_rows[gi])
+				draw_text(x-240, y+58 + gi * 34, gem_stat_rows[gi])
 			}
 			draw_set_colour(c_white)
 			draw_set_font(font_yuan)
