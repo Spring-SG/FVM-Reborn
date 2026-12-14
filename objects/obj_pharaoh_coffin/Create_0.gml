@@ -11,3 +11,9 @@ state = "appear"
 anim_wait = 90
 special_ash = true
 mouse_id = "pharaoh_coffin"
+
+// 障碍格占用记录（存活时占格，Destroy / Room End 时还原）
+current_grid_type = ""
+obstacle_col = -1
+obstacle_row = -1
+grid_claimed = false

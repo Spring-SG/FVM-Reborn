@@ -4,6 +4,24 @@ if global.is_paused{
 
 var grid_pos = get_grid_position_from_world(x,y)
 
+// ---- 存活时把所在格子标成障碍格（参考 obj_barrier），死亡/退场时在 Destroy 里还原 ----
+// 这段必须放在本次 Step 里所有 instance_destroy() 之前。instance_destroy() 之后本次 Step
+// 仍会继续执行，若事后再写回 "obstacle"，Destroy 里刚还原好的地形就再也没人还原了，
+// 该格子会永久变成障碍。
+// 棺材在 appear 里会往下沉（y_speed=2，30 帧共 +60px，落点是格心下方 20px，仍是同一格），
+// 所以等落地（state 不再是 appear）再占格。
+if !grid_claimed && state != "appear"{
+	if grid_pos.col >= 0 && grid_pos.col < global.grid_cols && grid_pos.row >= 0 && grid_pos.row < global.grid_rows{
+		if global.grid_terrains[grid_pos.row][grid_pos.col].type != "obstacle"{
+			current_grid_type = global.grid_terrains[grid_pos.row][grid_pos.col].type
+			global.grid_terrains[grid_pos.row][grid_pos.col].type = "obstacle"
+		}
+		obstacle_col = grid_pos.col
+		obstacle_row = grid_pos.row
+		grid_claimed = true
+	}
+}
+
 if flash_value > 0{
 	flash_value -= 10
 }
