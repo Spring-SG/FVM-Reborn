@@ -7,3 +7,4 @@ image_speed = 0
 unlocked = true
 
 level_require = 0
+close_count = 0
