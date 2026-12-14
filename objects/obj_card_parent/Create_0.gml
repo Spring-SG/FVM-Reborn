@@ -55,6 +55,8 @@ is_medusa_statue = false
 medusa_statue_timer = 0
 medusa_statue_anim = 0
 awake_anim = 0
+// ===== 海盐粉护盾：持续期间免疫冰冻 / 减速 / 石化（obj_sea_salt 写入）=====
+sea_salt_shield_timer = 0
 
 // ========== 注册信息 ==========
 plant_id = ""  // 植物唯一标识符

@@ -385,4 +385,9 @@ function slots_init(){
 	    {"shape":1, "sprite":spr_roast_lizard_pult_1, "cost":275, "cooldown":7*60, "description":"坚果蜥蜴投手：向前方三行投掷4颗子弹","plant_type":"normal","feature_type":"normal","target_card":"none","place_preview":spr_roast_lizard_pult_1},
 		{"shape":2, "sprite":spr_roast_lizard_pult_2_icon, "cost":275, "cooldown":7*60, "description":"花椒蜥蜴投手：向前方三行投掷6颗子弹","plant_type":"normal","feature_type":"normal","target_card":"none","place_preview":spr_roast_lizard_pult_2}
 	]);
+	register_card("sea_salt",obj_sea_salt,[
+	    {"shape":0, "sprite":spr_sea_salt, "cost":125, "cooldown":50*60, "description":"海盐粉：解除5*5范围卡片冰冻效果和3*3范围卡片减速","plant_type":"coffee","feature_type":"normal","target_card":"none"},
+	    {"shape":1, "sprite":spr_sea_salt_1, "cost":50, "cooldown":50*60, "description":"芥末海盐粉：解除5*5范围卡片冰冻效果和3*3范围卡片减速","plant_type":"coffee","feature_type":"normal","target_card":"none"},
+		{"shape":2, "sprite":spr_sea_salt_2, "cost":50, "cooldown":50*60, "description":"十三香海盐粉：解除5*5范围卡片减速和冰冻效果","plant_type":"coffee","feature_type":"normal","target_card":"none"}
+	])
 }

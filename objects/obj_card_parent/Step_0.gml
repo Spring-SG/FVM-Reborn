@@ -2,6 +2,17 @@
 if global.is_paused{
 	exit
 }
+// ===== 海盐粉护盾：持续期间免疫冰冻 / 减速 / 石化 =====
+if sea_salt_shield_timer > 0 {
+	sea_salt_shield_timer--
+	ice_timer = 0
+	frozen_timer = 0
+	if is_medusa_statue || medusa_statue_timer > 0 {
+		is_medusa_statue = false
+		medusa_statue_timer = 0
+		medusa_statue_anim = 0
+	}
+}
 if ice_timer > 0{
 	ice_timer--
 	is_slowdown = true
