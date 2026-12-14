@@ -507,6 +507,31 @@ if is_real(global.level_file.version){
 					}
 				}
 			}
+			//处理暴风雪
+			//参数：interval 生成间隔（秒）
+			//随机格排除：每行最左两格 / 最右两格，每列最上两格 / 最下两格
+			if event_list[i].id == "snowstorm"{
+				var snowstorm_interval = 0
+				if variable_struct_exists(event_list[i],"interval"){
+					snowstorm_interval = event_list[i].interval
+				}
+				if snowstorm_interval > 0{
+					var snowstorm_period = round(snowstorm_interval * 60)
+					if event_timer mod snowstorm_period == snowstorm_period - 1{
+						var snowstorm_col_min = 2
+						var snowstorm_col_max = global.grid_cols - 3
+						var snowstorm_row_min = 2
+						var snowstorm_row_max = global.grid_rows - 3
+						if snowstorm_col_max >= snowstorm_col_min && snowstorm_row_max >= snowstorm_row_min{
+							var snowstorm_col = irandom_range(snowstorm_col_min,snowstorm_col_max)
+							var snowstorm_row = irandom_range(snowstorm_row_min,snowstorm_row_max)
+							var snowstorm_pos = get_world_position_from_grid(snowstorm_col,snowstorm_row)
+							// -400：在全部卡片（-10 ~ -330）之前、子弹与爆炸（-500 起）之后
+							instance_create_depth(snowstorm_pos.x,snowstorm_pos.y,-400,obj_snowstorm)
+						}
+					}
+				}
+			}
 			//处理云和云洞生成
 			if event_list[i].id == "cloud"{
 				if event_timer mod (event_list[i].interval*60) == (event_list[i].interval*60 - 1){

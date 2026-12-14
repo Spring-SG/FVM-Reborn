@@ -30,4 +30,17 @@ function battle_event_init(){
 			]
 		}
 	)
+	register_battle_event("snowstorm",
+		{
+			"name":"暴风雪",
+			"desc":"每隔一段时间在地图随机格刮起暴风雪：动画结束后，以该格为中心 5*5 范围内的卡片\n冰冻 60 秒、减速 120 秒。",
+			"params":[
+				{
+					"param_name":"interval",
+					"desc":"生成间隔",
+					"type":"real"
+				}
+			]
+		}
+	)
 }

@@ -48,7 +48,8 @@ self.texture_to_load = [
 	"enemy_floating",
 	"pack_undersea_vortex",
 	"pack_explore_camp",
-	"pack_desert_trip"
+	"pack_desert_trip",
+	"pack_snow_mountain"
 ]
 
 self.texture_count = array_length(self.texture_to_load)

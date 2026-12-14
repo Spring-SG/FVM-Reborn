@@ -1,0 +1,26 @@
+{
+  "$GMSound":"v2",
+  "%Name":"mus_snow_mountain_night",
+  "audioGroupId":{
+    "name":"music",
+    "path":"audiogroups/music",
+  },
+  "bitDepth":1,
+  "channelFormat":0,
+  "compression":0,
+  "compressionQuality":4,
+  "conversionMode":0,
+  "duration":59.141224,
+  "exportDir":"",
+  "name":"mus_snow_mountain_night",
+  "parent":{
+    "name":"snow_mountain",
+    "path":"folders/声音/Battle BGM/snow_mountain.yy",
+  },
+  "preload":false,
+  "resourceType":"GMSound",
+  "resourceVersion":"2.0",
+  "sampleRate":44100,
+  "soundFile":"mus_snow_mountain_night.mp3",
+  "volume":1.0,
+}

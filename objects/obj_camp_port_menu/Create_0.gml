@@ -17,7 +17,7 @@ btn2.sprite_index = spr_camp_port_snowymountain_btn
 btn2.map_name = "雷雪探险"
 btn2.map_id = "thunder_snowy"
 btn2.room_target = room_map
-btn2.level_require = 99
+btn2.level_require = 20
 
 var btn3 = instance_create_depth(x+230,y+40,depth-1,obj_camp_port_choose_btn)
 btn3.sprite_index = spr_camp_port_thundercity_btn
