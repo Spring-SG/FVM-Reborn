@@ -3,7 +3,7 @@ rem ===========================================================================
 rem  build.bat — 一键构建（YYC 打包 zip）
 rem
 rem  流程：
-rem    [1] 重跑数据表生成脚本
+rem    [1] 校验 IncludedFiles、重跑数据表生成脚本
 rem          tools\gen_level_hashes.py   关卡哈希表
 rem          tools\gen_sprite_trim.py    敌人贴图包围盒表
 rem          tools\gen_card_unlock_table.py  卡片解锁关卡表（背包里未解锁卡片的解锁方式）
@@ -21,6 +21,7 @@ rem         build.bat -vm          改用 VM 编译（快，不跑 C++ 编译）
 rem         build.bat -log         Igor 输出写入 build_out\igor_build.log
 rem                                （构建期间控制台看不到进度）
 rem         build.bat -nobuild     只跑生成脚本 + 清理，不构建
+rem         build.bat -nocheck     跳过 datafiles 与 IncludedFiles 的一致性检查
 rem
 rem  环境变量（可选，只有自动探测失败时才需要）：
 rem         PYTHON          python 解释器命令，默认 py -3，其次 python
@@ -36,7 +37,15 @@ rem      FVM_reborn.exe，结果 C++ 编译成功、打包阶段抛 FileNotFoundException。
 rem   3. 本文件是 GBK(936) 编码 + CRLF 行尾。cmd 是按字节偏移读批处理的：
 rem      存成 UTF-8 或 LF 会让解析错位（表现为一行被拆成几条命令、goto 跳错）。
 rem   4. Igor / MSBuild 的输出是 UTF-8，所以调用它前后要 chcp 65001 / 切回来。
-rem   5. 不要加 --ic（ignorecache）。它会让 Igor 重新生成 vcxproj 并把 MSBuild 的
+rem   5. 新加的关卡 JSON 必须登记进 .yyp 的 IncludedFiles，否则不会打进 data.win，
+rem      构建却照样成功，游戏里读关卡时才炸。[1/3] 会先跑 tools\check_included_files.py
+rem      比一遍清单，缺了直接中止（-nocheck 可跳过）。
+rem   6. 运行时换代后不要再用写死的老路径：IDE 2026.x 把运行时装在
+rem      %PROGRAMDATA%\GameMakerStudio2-LTS2026\Cache\runtimes，而新 IDE 保存的工程
+rem      （扩展 .yy 里出现 $GMExtension v1）老运行时根本加载不了，报
+rem      「Cannot start process because a file name has not been provided」。
+rem      本脚本按「IDE 当前激活 -> 新目录版本最高 -> 老目录版本最高」的顺序自动挑。
+rem   7. 不要加 --ic（ignorecache）。它会让 Igor 重新生成 vcxproj 并把 MSBuild 的
 rem      OutDir 指到目标输出目录，而打包阶段仍去 cache\...\Sln\x64\Release\
 rem      找 FVM_reborn.exe，于是 C++ 编译成功、打包抛 FileNotFoundException。
 rem ===========================================================================
@@ -65,6 +74,7 @@ set "OPT_CLEAN=1"
 set "OPT_RUNTIME=YYC"
 set "OPT_LOG=0"
 set "OPT_BUILD=1"
+set "OPT_CHECK=1"
 
 :parse_args
 if "%~1"=="" goto :args_done
@@ -73,8 +83,9 @@ if /i "%~1"=="-deepclean" goto :arg_deepclean
 if /i "%~1"=="-vm"        goto :arg_vm
 if /i "%~1"=="-log"       goto :arg_log
 if /i "%~1"=="-nobuild"   goto :arg_nobuild
+if /i "%~1"=="-nocheck"   goto :arg_nocheck
 echo [错误] 未知参数：%~1
-echo        可用参数：-noclean  -deepclean  -vm  -log  -nobuild
+echo        可用参数：-noclean  -deepclean  -vm  -log  -nobuild  -nocheck
 goto :fail
 :arg_noclean
 set "OPT_CLEAN=0"
@@ -90,6 +101,9 @@ set "OPT_LOG=1"
 goto :next_arg
 :arg_nobuild
 set "OPT_BUILD=0"
+goto :next_arg
+:arg_nocheck
+set "OPT_CHECK=0"
 goto :next_arg
 :next_arg
 shift
@@ -141,6 +155,12 @@ echo   - 解释器：%PY%
 rem 固定 Python 输出编码，避免继承了 PYTHONUTF8 之类的环境变量时控制台出现乱码
 set "PYTHONIOENCODING=gbk:replace"
 
+if "%OPT_CHECK%"=="0" (
+    echo   - 跳过包含文件检查（-nocheck）
+) else (
+    call :run_py "tools\check_included_files.py" "datafiles 包含文件检查"
+    if errorlevel 1 goto :fail
+)
 call :run_py "tools\gen_level_hashes.py" "关卡哈希表"
 if errorlevel 1 goto :fail
 call :run_py "tools\gen_sprite_trim.py" "敌人贴图包围盒表"
@@ -191,18 +211,19 @@ echo [3/3] 构建（%OPT_RUNTIME%）
 
 set "IGOR="
 set "RT="
-set "RUNTIMES=%PROGRAMDATA%\GameMakerStudio2\Cache\runtimes"
+rem 运行时会装在两处：新版 IDE 在 GameMakerStudio2-LTS2026 下，老版在 GameMakerStudio2 下
+set "RT_NEW=%PROGRAMDATA%\GameMakerStudio2-LTS2026\Cache\runtimes"
+set "RT_OLD=%PROGRAMDATA%\GameMakerStudio2\Cache\runtimes"
 if defined GM_RUNTIME set "RT=%GM_RUNTIME%"
-rem 按名字倒序取第一个带 Igor.exe 的运行时
-if not defined RT (
-    for /f "delims=" %%D in ('dir /b /ad /o-n "%RUNTIMES%\runtime-*" 2^>nul') do (
-        if not defined RT if exist "%RUNTIMES%\%%D\bin\igor\windows\x64\Igor.exe" set "RT=%RUNTIMES%\%%D"
-    )
-)
+rem [1] 优先用 IDE 当前激活的运行时 —— 新 IDE 保存的工程老运行时加载不了
+if not defined RT call :pick_active_runtime
+rem [2] 退而求其次：新目录、老目录里各取版本号最高的一个
+if not defined RT call :pick_newest_runtime "%RT_NEW%"
+if not defined RT call :pick_newest_runtime "%RT_OLD%"
 if defined RT if exist "%RT%\bin\igor\windows\x64\Igor.exe" set "IGOR=%RT%\bin\igor\windows\x64\Igor.exe"
 if not defined IGOR (
     echo   [错误] 找不到 Igor.exe。请在 GameMaker IDE 里装好运行时，
-    echo          或 set GM_RUNTIME=C:\ProgramData\GameMakerStudio2\Cache\runtimes\runtime-2024.14.4.268
+    echo          或 set GM_RUNTIME=运行时目录（例如 %RT_NEW%\runtime-2026.1.1.30）
     goto :fail
 )
 
@@ -225,7 +246,9 @@ rem 路径转正斜杠（见文件头「坑 1」）
 set "F_YYP=%YYP:\=/%"
 set "F_RP=%RT:\=/%"
 set "F_UF=%UF:\=/%"
-set "F_TF=%BUILD_DIR%\%PROJNAME%_yyc.zip"
+rem 产物后缀跟着运行时走：VM 构建却叫 _yyc.zip 容易发错包
+if /i "%OPT_RUNTIME%"=="YYC" (set "RT_SUFFIX=_yyc") else (set "RT_SUFFIX=_vm")
+set "F_TF=%BUILD_DIR%\%PROJNAME%%RT_SUFFIX%.zip"
 
 echo   Igor    : %IGOR%
 echo   运行时  : %RT%
@@ -245,7 +268,11 @@ if /i "%OPT_RUNTIME%"=="YYC" (
     if not exist "%GM_CACHE%\Default\Scripts\llvm-win\Sln\x64\Release" mkdir "%GM_CACHE%\Default\Scripts\llvm-win\Sln\x64\Release" 2>nul
 )
 echo ---------------------------------------------------------------------------
-echo   构建中，冷缓存全量 YYC 大约十几分钟，请勿关闭本窗口。
+if /i "%OPT_RUNTIME%"=="YYC" (
+    echo   构建中，冷缓存全量 YYC 大约十几分钟，请勿关闭本窗口。
+) else (
+    echo   构建中，VM 增量构建约两三分钟，请勿关闭本窗口。
+)
 if "%OPT_LOG%"=="1" echo   输出已重定向到日志，期间控制台不会有进度：%LOG_FILE%
 echo ---------------------------------------------------------------------------
 
@@ -302,6 +329,10 @@ if /i "%OPT_RUNTIME%"=="YYC" (
 ) else (
     echo   编译出错，看上面的输出。
 )
+echo   若日志里有 Cannot start process because a file name has not been provided：
+echo     是运行时太老、读不了新 IDE 写出来的扩展格式 —— 换新版运行时构建
+echo     （本脚本默认已优先用 IDE 当前激活的运行时，也可 set GM_RUNTIME=目录 指定）。
+
 if "%OPT_LOG%"=="0" echo   加 -log 参数重跑可以把完整 Igor 输出存成 %LOG_FILE%
 echo   若日志尾部是 FileNotFoundException ... Sln\x64\Release\FVM_reborn.exe：
 echo     那是 C++ 输出目录和打包目录不一致（不是 VS 没装），删掉 cache\%PROJNAME% 后重跑。
@@ -344,6 +375,28 @@ if exist "%SystemRoot%\System32\robocopy.exe" (
 rd /s /q "%~1" 2>nul
 rd "%EMPTYDIR%" 2>nul
 if exist "%~1" echo     [警告] 没删干净（多半被游戏或 IDE 占着），关掉它们再重试。
+exit /b 0
+
+:pick_active_runtime
+rem 读 IDE 的 runtime.json，取 active 指定的版本
+set "GM_RTJSON=%PROGRAMDATA%\GameMakerStudio2-LTS2026\runtime.json"
+if not exist "%GM_RTJSON%" exit /b 0
+set "GM_ACTIVE="
+%PY% -c "import io,json;print(json.load(io.open(r'%GM_RTJSON%',encoding='utf-8-sig')).get('active',''))" > "%TEMP%\__fvm_active_rt.txt" 2>nul
+if exist "%TEMP%\__fvm_active_rt.txt" set /p GM_ACTIVE=<"%TEMP%\__fvm_active_rt.txt"
+del "%TEMP%\__fvm_active_rt.txt" 2>nul
+if not defined GM_ACTIVE exit /b 0
+if exist "%RT_NEW%\runtime-%GM_ACTIVE%\bin\igor\windows\x64\Igor.exe" set "RT=%RT_NEW%\runtime-%GM_ACTIVE%"
+if not defined RT echo   [提示] IDE 激活的运行时 %GM_ACTIVE% 里没有 Igor.exe，继续按版本号挑。
+exit /b 0
+
+:pick_newest_runtime
+rem 按名字倒序取第一个带 Igor.exe 的运行时；参数是 runtimes 根目录
+if "%~1"=="" exit /b 0
+if not exist "%~1" exit /b 0
+for /f "delims=" %%D in ('dir /b /ad /o-n "%~1\runtime-*" 2^>nul') do (
+    if not defined RT if exist "%~1\%%D\bin\igor\windows\x64\Igor.exe" set "RT=%~1\%%D"
+)
 exit /b 0
 
 :done
