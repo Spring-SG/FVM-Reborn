@@ -6,9 +6,9 @@
 // ===== 弃板后（或濒死）换动画帧 =====
 if (skipped || hp <= 0) {
 	sprite_index = jump_skip_sprite;
-	move_anim = 14;
-	attack_anim = 4;
-	death_anim = 14;
+	move_anim = skip_move_anim;
+	attack_anim = skip_attack_anim;
+	death_anim = skip_death_anim;
 	move_speed = 0.3;
 }
 

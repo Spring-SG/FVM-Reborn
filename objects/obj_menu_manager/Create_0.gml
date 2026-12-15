@@ -54,6 +54,9 @@ self.texture_to_load = [
 
 self.texture_count = array_length(self.texture_to_load)
 self.texture_loaded = 0
+// 加载界面小贴士：随机抽一条，每加载 4 个纹理组随机切换一条
+self.tip_index = loading_tip_pick(-1)
+self.tip_last_loaded = 0
 global.preloaded = variable_global_exists("preloaded") ? global.preloaded : false
 self.display_progress = 0
 
@@ -100,6 +103,11 @@ function pre_load_texture() {
         texture_prefetch(self.texture_to_load[self.texture_loaded]);
         self.texture_loaded += 1;
         self.animating = true;
+        // 每加载 4 个纹理组，随机切换一条小贴士
+        if (self.texture_loaded - self.tip_last_loaded >= 4) {
+            self.tip_last_loaded = self.texture_loaded;
+            self.tip_index = loading_tip_pick(self.tip_index);
+        }
     }
 }
 
@@ -156,6 +164,17 @@ function on_draw() {
 		_text = "加载中 " + string(self.texture_loaded) + "/" + string(self.texture_count) + " " + self.texture_to_load[clamp(self.texture_loaded,0,array_length(self.texture_to_load)-1)];
 	}
     draw_text(_x1, _y1 - 35, _text);
+
+    // 进度条下方的小贴士（随机抽取，每加载 4 个纹理组切换一条）
+    var _tip = loading_tip_text(self.tip_index);
+    if (_tip != ""){
+        draw_set_halign(fa_center)
+        draw_set_valign(fa_top)
+        draw_set_font(font_yuan)
+        draw_set_color(c_white)
+        draw_set_alpha(_fade)
+        draw_text(_x1 + self.total_progress_bar_width / 2, _y1 + _bar_h + 24, "Tips：" + _tip)
+    }
 	draw_set_valign(fa_middle)
 	draw_set_halign(fa_center)
 	draw_set_colour(c_yellow)

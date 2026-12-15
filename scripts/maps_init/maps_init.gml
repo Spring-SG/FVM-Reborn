@@ -2264,7 +2264,7 @@ function maps_init(){
 					"pre_music":mus_snow_mountain_daytime,
 					"elite_music":mus_snow_mountain_daytime,
 					"boss_music":mus_snow_mountain_boss,
-					"player_level_require":10,
+					"player_level_require":20,
 					"pre_level_require":[]
 				},
 				{
@@ -2280,12 +2280,12 @@ function maps_init(){
 					"pre_music":mus_snow_mountain_night,
 					"elite_music":mus_snow_mountain_night,
 					"boss_music":mus_snow_mountain_boss,
-					"player_level_require":20,
-					"pre_level_require":[]
+					"player_level_require":30,
+					"pre_level_require":["olaf_ice_daytime"]
 				},
 				{
 					"id":"giant_sorbet_daytime",
-					"name":"冰巨人雪葩（日）",
+					"name":"冰巨人雪芭（日）",
 					"button_spr":spr_levelselect_button_camp,
 					"button_index":0,
 					"button_x":1283,
@@ -2296,12 +2296,12 @@ function maps_init(){
 					"pre_music":mus_snow_mountain_daytime,
 					"elite_music":mus_snow_mountain_daytime,
 					"boss_music":mus_snow_mountain_boss,
-					"player_level_require":32,
-					"pre_level_require":[]
+					"player_level_require":35,
+					"pre_level_require":["olaf_ice_night"]
 				},
 				{
 					"id":"giant_sorbet_night",
-					"name":"冰巨人雪葩（夜）",
+					"name":"冰巨人雪芭（夜）",
 					"button_spr":spr_levelselect_button_camp,
 					"button_index":1,
 					"button_x":1369,
@@ -2313,7 +2313,7 @@ function maps_init(){
 					"elite_music":mus_snow_mountain_night,
 					"boss_music":mus_snow_mountain_boss,
 					"player_level_require":40,
-					"pre_level_require":[]
+					"pre_level_require":["giant_sorbet_daytime"]
 				},
 				{
 					"id":"elsa_frappuccino",
@@ -2328,8 +2328,8 @@ function maps_init(){
 					"pre_music":mus_snow_mountain_night,
 					"elite_music":mus_snow_mountain_night,
 					"boss_music":mus_snow_mountain_boss,
-					"player_level_require":45,
-					"pre_level_require":[]
+					"player_level_require":50,
+					"pre_level_require":["giant_sorbet_night"]
 				},
 			]
 		}

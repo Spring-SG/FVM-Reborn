@@ -102,7 +102,7 @@ function level_hashes_get(){
 			"level_data/snow/giant_sorbet_daytime_hard.json": "66591e21f5d94364",
 			"level_data/snow/giant_sorbet_night.json": "a71585cab2d4a806",
 			"level_data/snow/giant_sorbet_night_hard.json": "8b1dd6bce0150e2c",
-			"level_data/snow/olaf_ice_daytime.json": "8681f4e8ec05c37f",
+			"level_data/snow/olaf_ice_daytime.json": "d311786086d71d20",
 			"level_data/snow/olaf_ice_daytime_hard.json": "e56d9d4cd83c3bbf",
 			"level_data/snow/olaf_ice_night.json": "35f2efda299e3d8a",
 			"level_data/snow/olaf_ice_night_hard.json": "193fe32a9f1bfc86",

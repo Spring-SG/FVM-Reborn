@@ -7,3 +7,6 @@ skipped = false;             // 是否已经弃板（弃板后不再翻越，改
 jump_active = false;         // ACTING 状态是否是本父物体发起的翻越
 jump_speed = 1.8;            // 翻越时每帧前进的像素
 jump_skip_sprite = sprite_index;   // 弃板后用的贴图
+skip_move_anim = 14;         // 弃板后移动动画帧数（子对象按贴图布局覆盖）
+skip_attack_anim = 4;        // 弃板后攻击动画帧数
+skip_death_anim = 14;        // 弃板后死亡动画帧数
