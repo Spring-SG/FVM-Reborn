@@ -41,4 +41,5 @@ function boss_init(){
 	register_boss("ufo_mouse",{"name":"飞碟鼠","hp":60000,"icon":spr_ufo_mouse_icon})
 	register_boss("anubis_mouse",{"name":"阿努比斯鼠","hp":60000,"icon":spr_anubis_mouse_icon})
 	register_boss("olaf_mouse",{"name":"雪宝鼠","hp":50000,"icon":spr_olaf_mouse_icon})
+	register_boss("ice_giant_mouse",{"name":"冰巨人鼠","hp":80000,"icon":spr_ice_giant_mouse_icon})
 }

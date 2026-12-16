@@ -72,6 +72,7 @@ function sprite_trim_get(_spr)
 			"spr_huang_xiaoming_idle": [247, 107, 162, 232],
 			"spr_hulk_mouse_idle": [211, 110, 268, 285],
 			"spr_ice_cart_mouse": [61, 70, 120, 102],
+			"spr_ice_giant_mouse_idle": [372, 237, 180, 188],
 			"spr_ice_residue_disappear": [30, 76, 100, 123],
 			"spr_iron_diver_mouse_helmet": [2, 48, 102, 107],
 			"spr_iron_man_mouse_idle": [246, 116, 135, 194],
