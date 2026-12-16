@@ -15,3 +15,4 @@ giant_type = true
 
 mouse_id = "snow_giant_mouse"
 grave_spawned = false
+death_cards_cleared = false

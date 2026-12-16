@@ -26,13 +26,17 @@ timer++
 
 if state == "appear"{
 	image_index = floor(timer/5)
-	if timer >= 4*5 - 1{
+	if timer >= 6*5 - 1{
 		timer = 0
 		state = "anim"
 	}
 }
 else if state == "anim"{
-	image_index = 4 + (floor(timer/5) mod 15)
+	image_index = 6 + (floor(timer/5) mod 12)
+	clear_timer ++
+	if clear_timer >= 60*60{
+		hp = 0
+	}
 }
 else if state == "death"{
 	image_alpha -= 0.1

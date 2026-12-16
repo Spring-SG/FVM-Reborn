@@ -3,10 +3,10 @@ if global.is_paused{
 	exit
 }
 
-// 死亡：摧毁自身所在格的卡片（非无敌、非玩家、非咖啡类），留下 5000 血墓碑
+// 死亡：摧毁自身所在格的卡片（非无敌、非玩家、非咖啡类）；墓碑等死亡动画播到碎裂后再召唤
 if hp <= 0 && state != ENEMY_STATE.DEAD{
-	if !grave_spawned{
-		grave_spawned = true
+	if !death_cards_cleared{
+		death_cards_cleared = true
 		with (obj_card_parent) {
 			if grid_col == other.grid_col && grid_row == other.grid_row
 				&& !invincible && plant_id != "player" && plant_type != "coffee" {
@@ -16,8 +16,6 @@ if hp <= 0 && state != ENEMY_STATE.DEAD{
 				instance_destroy()
 			}
 		}
-		var _grave_pos = get_world_position_from_grid(grid_col, grid_row)
-		instance_create_depth(_grave_pos.x, _grave_pos.y + 38, depth - 1, obj_snow_giant_mouse_grave)
 	}
 	state = ENEMY_STATE.DEAD
 	timer = 0
@@ -25,6 +23,13 @@ if hp <= 0 && state != ENEMY_STATE.DEAD{
 }
 
 event_inherited();
+
+// 死亡动画共 22 帧：第 18 帧起尸体已碎裂成冰渣，此时再让墓碑出现，避免尸体遮挡墓碑动画
+if state == ENEMY_STATE.DEAD && hp <= 0 && !grave_spawned && floor(timer / flash_speed) >= 18{
+	grave_spawned = true
+	var _grave_pos = get_world_position_from_grid(grid_col, grid_row)
+	instance_create_depth(_grave_pos.x, _grave_pos.y + 38, depth - 1, obj_snow_giant_mouse_grave)
+}
 
 if is_frozen || is_stun || scare_timer > 0{
 	exit
