@@ -112,6 +112,7 @@ function sprite_trim_get(_spr)
 			"spr_ninja_mouse": [22, 36, 71, 88],
 			"spr_non_mainstream_mouse": [57, 9, 82, 90],
 			"spr_normal_mouse": [11, 3, 74, 87],
+			"spr_olaf_mouse_idle": [683, 204, 158, 197],
 			"spr_orange_prince_mouse_enter": [16, 47, 76, 109],
 			"spr_oyster_mouse": [24, 14, 80, 102],
 			"spr_panda_mouse_has_small": [53, 8, 97, 169],

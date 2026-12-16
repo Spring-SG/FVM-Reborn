@@ -169,4 +169,5 @@ function enemy_init(){
 	register_enemy("snowball_mouse",{"name":"雪球鼠","_obj":obj_snowball_mouse,"hp":1500,"shield":0,"description":"雪球鼠：入场后投掷雪球，雪球会碾压碰到的卡片","speed":0.60,"atk":10,"cycle":36,"range":90,"ash_proof":false,"spr":spr_snowball_mouse,"feature":"land"})
 	register_enemy("snow_giant_mouse",{"name":"雪巨人鼠","_obj":obj_snow_giant_mouse,"hp":3500,"shield":0,"description":"雪巨人鼠：生命值和伤害极高，死亡后留下墓碑","speed":0.27,"atk":900,"cycle":108,"range":120,"ash_proof":true,"spr":spr_snow_giant_mouse,"feature":"land"})
 	register_enemy("seal_mouse",{"name":"海豹鼠","_obj":obj_seal_mouse,"hp":450,"shield":0,"description":"海豹鼠：挖掘到后方发动攻击","speed":0.15,"atk":10,"cycle":36,"range":90,"ash_proof":false,"spr":spr_seal_mouse,"feature":"land"})
+	register_enemy("olaf_mouse",{"name":"雪宝鼠","_obj":obj_olaf_mouse,"hp":50000,"shield":0,"description":"雪宝鼠：雪宝棒棒冰BOSS","speed":0.3,"atk":10,"cycle":36,"range":90,"ash_proof":true,"spr":spr_olaf_mouse_idle,"feature":"land"})
 }
