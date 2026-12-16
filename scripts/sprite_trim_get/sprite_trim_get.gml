@@ -51,6 +51,7 @@ function sprite_trim_get(_spr)
 			"spr_egg_iron_pan_mouse_helmet": [1, 36, 74, 91],
 			"spr_egg_tropical_fish_mouse_land_helmet": [4, 36, 88, 91],
 			"spr_electric_jellyfish_idle": [256, 23, 257, 280],
+			"spr_elsa_mouse_idle": [93, 412, 180, 182],
 			"spr_engineering_vehicle_mouse": [83, 74, 92, 103],
 			"spr_explore_mouse": [49, 35, 74, 89],
 			"spr_flagship_mouse": [28, 148, 306, 161],
