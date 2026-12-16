@@ -390,4 +390,9 @@ function slots_init(){
 	    {"shape":1, "sprite":spr_sea_salt_1, "cost":50, "cooldown":50*60, "description":"芥末海盐粉：解除5*5范围卡片冰冻效果和3*3范围卡片减速","plant_type":"coffee","feature_type":"normal","target_card":"none"},
 		{"shape":2, "sprite":spr_sea_salt_2, "cost":50, "cooldown":50*60, "description":"十三香海盐粉：解除5*5范围卡片减速和冰冻效果","plant_type":"coffee","feature_type":"normal","target_card":"none"}
 	])
+	register_card("ice_cream_pult", obj_ice_cream_pult, [
+	    {"shape":0, "sprite":spr_ice_cream_pult, "cost":125, "cooldown":7*60, "description":"雪糕投手：投掷可冰冻单格敌人的雪糕子弹","plant_type":"normal","feature_type":"normal","target_card":"none","place_preview":spr_ice_cream_pult},
+	    {"shape":1, "sprite":spr_ice_cream_pult_1, "cost":125, "cooldown":7*60, "description":"麦旋风投手：投掷可冰冻3*3范围敌人的雪糕子弹","plant_type":"normal","feature_type":"normal","target_card":"none","place_preview":spr_ice_cream_pult_1},
+		{"shape":2, "sprite":spr_ice_cream_pult_2, "cost":125, "cooldown":7*60, "description":"水果雪芭投手：投掷可冰冻3*3范围敌人的雪糕子弹","plant_type":"normal","feature_type":"normal","target_card":"none","place_preview":spr_ice_cream_pult_2}
+	]);
 }
