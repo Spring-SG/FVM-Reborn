@@ -54,33 +54,37 @@ switch state{
 		break
 
 	case BOSS_STATE.APPEAR:
-		sprite_index = spr_elsa_mouse_appear
-		if hp > maxhp * hurt_rate{
-			image_index = floor(timer/5) mod appear_anim_frames
-		}
-		else{
-			image_index = floor(timer/5) mod appear_anim_frames + appear_anim_frames
-		}
-		if timer == appear_anim_frames * 5 - 1{
-			timer = 0
-			// 技能切换：按 skill_count 决定下一个技能
-			if skill2_phase == 1{
-				// 技能2 第二段：继续释放技能2，不推进循环
-				state = BOSS_STATE.SKILL2
-			}
-			else if skill_count == 0{
-				state = BOSS_STATE.SKILL1
-				skill_count = 1
-			}
-			else if skill_count == 1{
-				state = BOSS_STATE.SKILL2
-				skill_count = 2
+		if first_appear{
+			// 仅首次出场播放一次 appear 动画
+			sprite_index = spr_elsa_mouse_appear
+			if hp > maxhp * hurt_rate{
+				image_index = floor(timer/5) mod appear_anim_frames
 			}
 			else{
-				state = BOSS_STATE.SKILL3
-				skill_count = 0
+				image_index = floor(timer/5) mod appear_anim_frames + appear_anim_frames
 			}
-			break
+			if timer < appear_anim_frames * 5 - 1{
+				break
+			}
+			first_appear = false
+		}
+		// 技能切换：按 skill_count 决定下一个技能（移动到位后不再播放 appear 动画）
+		timer = 0
+		if skill2_phase == 1{
+			// 技能2 第二段：继续释放技能2，不推进循环
+			state = BOSS_STATE.SKILL2
+		}
+		else if skill_count == 0{
+			state = BOSS_STATE.SKILL1
+			skill_count = 1
+		}
+		else if skill_count == 1{
+			state = BOSS_STATE.SKILL2
+			skill_count = 2
+		}
+		else{
+			state = BOSS_STATE.SKILL3
+			skill_count = 0
 		}
 		break
 
@@ -94,34 +98,22 @@ switch state{
 		}
 
 		if timer == skill1_cast_time{
-			// 收集所有还有可摧毁卡片的格子
+			// 全图随机 5 个不重复格子（不瞄准有卡片的格子）
+			var _s1_total = global.grid_cols * global.grid_rows
+			var _s1_pick_count = min(skill1_destroy_count, _s1_total)
+			// 候选格子用扁平下标 0..total-1 表示，无放回抽样保证 5 个格子互不重复
 			var _s1_cells = []
-			for (var _s1_c = 0; _s1_c < global.grid_cols; _s1_c++){
-				for (var _s1_r = 0; _s1_r < global.grid_rows; _s1_r++){
-					var _s1_list = ds_grid_get(global.grid_plants, _s1_c, _s1_r)
-					var _s1_has_card = false
-					for (var _s1_i = 0; _s1_i < ds_list_size(_s1_list); _s1_i++){
-						var _s1_plant = ds_list_find_value(_s1_list, _s1_i)
-						if (instance_exists(_s1_plant)
-						&& _s1_plant.plant_id != "player"
-						&& _s1_plant.plant_type != "coffee"
-						&& !_s1_plant.invincible
-						&& _s1_plant.plant_id != "cotton_candy"
-						&& _s1_plant.plant_id != "soda_bubble"){
-							_s1_has_card = true
-							break
-						}
-					}
-					if _s1_has_card{
-						array_push(_s1_cells, {col: _s1_c, row: _s1_r})
-					}
-				}
+			for (var _s1_k = 0; _s1_k < _s1_total; _s1_k++){
+				array_push(_s1_cells, _s1_k)
 			}
-			var _s1_pick_count = min(skill1_destroy_count, array_length(_s1_cells))
 			repeat (_s1_pick_count){
 				var _s1_idx = irandom(array_length(_s1_cells) - 1)
-				var _s1_cell = _s1_cells[_s1_idx]
+				var _s1_flat = _s1_cells[_s1_idx]
 				array_delete(_s1_cells, _s1_idx, 1)
+				var _s1_cell = {
+					col: _s1_flat mod global.grid_cols,
+					row: _s1_flat div global.grid_cols
+				}
 				with (obj_card_parent){
 					if grid_col == _s1_cell.col && grid_row == _s1_cell.row
 					&& plant_id != "player" && plant_type != "coffee" && !invincible

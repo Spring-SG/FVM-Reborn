@@ -19,6 +19,7 @@ image_alpha = 0
 image_xscale = 1.8
 image_yscale = 1.8
 appear = false
+first_appear = true	// appear 动画仅在首次出场时播放一次
 
 // ===== 技能循环：0 = 技能1，1 = 技能2，2 = 技能3 =====
 skill_count = 0

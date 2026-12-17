@@ -32,8 +32,8 @@ timer ++
 
 if state == "appear"{
 	// 冰刺冒出：帧 0-6
-	image_index = min(6, floor(timer / 5))
-	if timer >= 7 * 5 - 1{
+	image_index = min(5, floor(timer / 5))
+	if timer >= 6 * 5 - 1{
 		timer = 0
 		state = "anim"
 		// 冰刺成形时摧毁本格卡片（同 obj_barrier）
@@ -51,7 +51,7 @@ if state == "appear"{
 }
 else if state == "anim"{
 	// 冰刺驻留：帧 7-11 循环
-	image_index = 7 + (floor(timer / 5) mod 5)
+	image_index = 6 + (floor(timer / 5) mod 5)
 	clear_timer ++
 	// 30 秒后自杀
 	if clear_timer >= 30 * 60{
@@ -60,8 +60,8 @@ else if state == "anim"{
 }
 else if state == "death"{
 	// 冰刺碎裂：帧 12-17
-	image_index = 12 + min(5, floor(timer / 5))
-	if timer >= 6 * 5{
+	image_index = 11 + min(5, floor(timer / 5))
+	if timer >= 7 * 5{
 		instance_destroy();
 	}
 }

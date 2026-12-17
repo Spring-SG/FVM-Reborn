@@ -92,35 +92,23 @@ switch state{
 			image_index = floor(timer / 5) mod 21 + 21
 		}
 		
-		// 砸地瞬间（第 10 帧）：随机摧毁 5 个格子上的卡片，并在这些格子上生成冰刺障碍物
+		// 砸地瞬间（第 10 帧）：全图随机 5 个不重复格子（不瞄准有卡片的格子），摧毁其上的卡片并生成冰刺障碍物
 		if timer == 10 * 5{
-			var _s1_cells = []
-			for (var _s1_c = 0; _s1_c < global.grid_cols; _s1_c++){
-				for (var _s1_r = 0; _s1_r < global.grid_rows; _s1_r++){
-					var _s1_list = ds_grid_get(global.grid_plants, _s1_c, _s1_r);
-					var _s1_has_card = false;
-					for (var _s1_i = 0; _s1_i < ds_list_size(_s1_list); _s1_i++){
-						var _s1_plant = ds_list_find_value(_s1_list, _s1_i);
-						if (instance_exists(_s1_plant)
-						&& _s1_plant.plant_id != "player"
-						&& _s1_plant.plant_type != "coffee"
-						&& !_s1_plant.invincible
-						&& _s1_plant.plant_id != "cotton_candy"
-						&& _s1_plant.plant_id != "soda_bubble"){
-							_s1_has_card = true;
-							break;
-						}
-					}
-					if _s1_has_card{
-						array_push(_s1_cells, {col: _s1_c, row: _s1_r});
-					}
-				}
+			var _s1_total = global.grid_cols * global.grid_rows;
+			var _s1_pick_count = min(5, _s1_total);
+			// 候选格子用扁平下标 0..total-1 表示，无放回抽样保证 5 个格子互不重复
+			var _s1_cells = [];
+			for (var _s1_k = 0; _s1_k < _s1_total; _s1_k++){
+				array_push(_s1_cells, _s1_k);
 			}
-			var _s1_pick_count = min(5, array_length(_s1_cells));
 			repeat (_s1_pick_count){
 				var _s1_idx = irandom(array_length(_s1_cells) - 1);
-				var _s1_cell = _s1_cells[_s1_idx];
+				var _s1_flat = _s1_cells[_s1_idx];
 				array_delete(_s1_cells, _s1_idx, 1);
+				var _s1_cell = {
+					col: _s1_flat mod global.grid_cols,
+					row: _s1_flat div global.grid_cols
+				};
 				// 摧毁该格所有可摧毁卡片
 				with (obj_card_parent){
 					if grid_col == _s1_cell.col && grid_row == _s1_cell.row
