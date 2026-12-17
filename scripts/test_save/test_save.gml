@@ -95,6 +95,8 @@ function unlock_all(){//测试版设置初始存档
 	unlock_card("roast_lizard_pult",13,2,8)
 	unlock_card("cactus_sashimi",13,2,8)
 	unlock_card("parsnip_salad",13,1,8)
+	unlock_card("sea_salt",13,2,8)
+	unlock_card("ice_cream_pult",13,2,8)
 	
 	global.save_data.player.gold = 99000000
 	global.save_data.player.level = 60
