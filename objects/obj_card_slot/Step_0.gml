@@ -53,24 +53,35 @@ if (is_hovered) {
     hover_alpha = 0
 }
 
-// 检测鼠标点击（选中卡槽）
-if (is_ready && mouse_check_button_pressed(mb_left)) {
+// 检测鼠标点击（选中卡槽；若该卡槽此前已选中，则再次点击改为取消选中卡片）
+if ((is_ready || is_selected) && mouse_check_button_pressed(mb_left)) {
     mx = mouse_x;
     my = mouse_y;
     
     if (point_in_rectangle(mx, my, x-50, y-70, x+50, y+70)) {
-		
-        select_slot()
-        
-        // 创建放置预览对象
-        if (selected_preview == noone) {
-            selected_preview = instance_create_depth(mouse_x, mouse_y, depth-2, obj_card_preview);
-            selected_preview.preview_sprite = card_spr; // 设置预览精灵
-			if place_preview != undefined{
-				selected_preview.preview_sprite = place_preview
-			}
-            selected_preview.parent_slot = id; // 设置父卡槽
-			selected_preview.card_id = card_id
+        if (is_selected) {
+            // 取消选中
+            is_selected = false;
+            if (selected_preview != noone && instance_exists(selected_preview)) {
+                instance_destroy(selected_preview);
+            }
+            selected_preview = noone;
+            if (global.selected_slot == id) {
+                global.selected_slot = noone;
+            }
+        } else {
+            select_slot()
+            
+            // 创建放置预览对象
+            if (selected_preview == noone) {
+                selected_preview = instance_create_depth(mouse_x, mouse_y, depth-2, obj_card_preview);
+                selected_preview.preview_sprite = card_spr; // 设置预览精灵
+                if place_preview != undefined{
+                    selected_preview.preview_sprite = place_preview
+                }
+                selected_preview.parent_slot = id; // 设置父卡槽
+                selected_preview.card_id = card_id
+            }
         }
     }
 }
