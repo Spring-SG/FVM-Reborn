@@ -17,7 +17,8 @@ ignore_list = ["mario_mouse","mario_pipeline","arno","pharaoh_coffin","temple_ph
 				"hot_vajra","hot_vajra_spike","paratrooper_mouse_shield","huang_xiaoming","angelababy","angelababy_diamond","mouse_train_1","captain_america_mouse","captain_rainbow","iron_man_mouse","iron_man",
 				"mouse_train_2","spider_man_mouse","hulk_mouse","mouse_train_3","mermaid_mary","mermaid_wave","machine_shark_1","lobster_knight","electric_jellyfish","jellyfish_bullet","war_god",
 				"war_god_duck","war_god_wood","hercules","thor","travel_record","beverage_machine","face_cookie","witch_shaman_mouse","hermit_crab_mouse","medusa",
-				"tribal_chief_mouse","awaken_medusa","ufo_mouse","anubis_mouse"
+				"tribal_chief_mouse","awaken_medusa","ufo_mouse","anubis_mouse","olaf_mouse","ice_giant_mouse","elsa_mouse",
+				"ice_giant_mouse_ice_spike"
 ]
 
 left_use_times = 5
