@@ -18,7 +18,6 @@ attack_anim = 8;
 
 can_mouse_list = ["can_mouse"]
 
-flame_produce = 25
 idle_anim = 12
 flash_speed = 5
 plant_type = "normal"

@@ -32,9 +32,9 @@ bullet_on_hit_enemy = function(_enemy) {
 	if (sprite_index == spr_chocolatepult_bullet_large) {
 		// 巨型巧克力：不炸开，改为眩晕
 		if (shape >= 1) {
-			if (_enemy.stun_timer < 240) _enemy.stun_timer = 240;
-		} else {
 			if (_enemy.stun_timer < 420) _enemy.stun_timer = 420;
+		} else {
+			if (_enemy.stun_timer < 240) _enemy.stun_timer = 240;
 		}
 		_enemy.stun_sprite = spr_mouse_stick;
 	} else {

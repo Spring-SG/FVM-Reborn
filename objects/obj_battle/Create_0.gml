@@ -1,3 +1,18 @@
+// 每场战斗开始：清空移动平台实例映射，避免上一局残留的失效记录累积
+if (variable_global_exists("_move_instance_map") && ds_exists(global._move_instance_map, ds_type_map)) {
+	var _move_keys = ds_map_keys_to_array(global._move_instance_map);
+	for (var _move_i = 0; _move_i < array_length(_move_keys); _move_i++) {
+		var _move_list = global._move_instance_map[? _move_keys[_move_i]];
+		if (ds_exists(_move_list, ds_type_list)) {
+			ds_list_destroy(_move_list);
+		}
+	}
+	ds_map_clear(global._move_instance_map);
+}
+if (variable_global_exists("_move_instance_pre_arr")) {
+	global._move_instance_pre_arr = [];
+}
+
 // 强制清除application_surface，避免上一房间图像残留
 // ⚠️ application_surface 可能短暂失效（值为 -1），直接用会抛 surface target does not exist
 if (surface_exists(application_surface)){
@@ -339,8 +354,14 @@ function enemy_subwave_summon(){
             var grid_pos = get_grid_position_from_world(new_x, new_y);
             var new_enemy = instance_create_depth(grid_pos.x+30, grid_pos.y + 38, 0, enemy_obj);
             
-            // 更新统计信息
-            current_total_hp += global.enemy_map[? enemy_list[i].type].hp;
+            // 更新统计信息（与敌人首次 Step 的血量倍率结算保持一致）
+            var _wave_enemy_hp = global.enemy_map[? enemy_list[i].type].hp;
+            if (global.difficulty == 0) _wave_enemy_hp *= 0.8;
+            if (global.difficulty >= 3) _wave_enemy_hp *= 1.2;
+            if (is_real(global.level_file.version) && !enemy_is_boss(enemy_list[i].type) && variable_struct_exists(global.level_file, "hp_modify")) {
+                _wave_enemy_hp *= global.level_file.hp_modify;
+            }
+            current_total_hp += _wave_enemy_hp;
             
             // 更新该行的敌人数
             var row_index = target_row - 1;

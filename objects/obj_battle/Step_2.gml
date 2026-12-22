@@ -25,7 +25,7 @@ global._move_instance_pre_arr = [];
 current_wave_hp = 0
 with obj_enemy_parent{
 	if target_type != "obstacle"{
-		other.current_wave_hp += hp
+		other.current_wave_hp += max(hp, 0)
 	}
 }
 var c_min_time = wave_min_time

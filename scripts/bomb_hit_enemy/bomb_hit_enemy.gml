@@ -12,7 +12,8 @@ function bomb_hit_enemy(_src, _damage, _ash_sprite = -1, _ignore_immune = false,
 {
 	if (is_boss) {
 		// BOSS 不参与斩杀，也不铺灰烬，只吃伤害
-		hp -= _damage;
+		damage_amount = _damage;
+		damage_type = "all";
 		event_user(0);
 		return true;
 	}
@@ -34,7 +35,8 @@ function bomb_hit_enemy(_src, _damage, _ash_sprite = -1, _ignore_immune = false,
 	var _only_damage = _ignore_immune ? (hp > _damage) : (immune_to_ash && hp > _damage);
 	if (_only_damage) {
 		// 只造成伤害
-		hp -= _damage;
+		damage_amount = _damage;
+		damage_type = "all";
 		event_user(0);
 	}
 	else {
