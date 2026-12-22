@@ -9,7 +9,7 @@ if (instance_exists(hitted_enemy)) {
 	_y = hitted_enemy.y;
 }
 var _range  = 200;
-var _splash = 0.25;
+var _splash = 0.5;
 if (shape >= 2) {
 	_row_range = 2;
 	_range = 350;
