@@ -9,7 +9,7 @@ if not obj_camp_shop_bg.is_submenu_opened and not is_disabled{
 			show_notice("该卡片未解锁，无法购买",60)
 			exit
 		}
-		if _ci.shape != target_shape - 1{
+		if _ci.max_shape != target_shape - 1{
 			show_notice("请先购买一转",60)
 			exit
 		}

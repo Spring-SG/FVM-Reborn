@@ -69,6 +69,10 @@ function refresh_level_button(){
 			inst.image_alpha = (inst.wf_t < 0) ? 0 : 1
 			inst.level_index = level_index
 			inst.btn_text = string((level_index div 2) + 1) + "-" + string((level_index mod 2) + 1)
+			// 最后一关实际是 tower_cake_35_3，按序号推算会显示成 36-1
+			if c_level_data.id == "tower_cake_35_3"{
+				inst.btn_text = "35-3"
+			}
 		
 			if (array_get_index(global.save_data.completed_levels,c_level_data.pre_level) != -1) || c_level_data.pre_level == "none"{
 				inst.is_unlocked = true
