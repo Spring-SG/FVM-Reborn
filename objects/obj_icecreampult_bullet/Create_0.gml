@@ -35,10 +35,21 @@ bullet_can_hit_enemy = function(_enemy) {
 		&& can_hit(target_type, _enemy.target_type);
 };
 
-// 命中即销毁；大子弹的范围结算在 Destroy 里做
+// 命中音效：普通雪糕只播敌人自身的 hit_sound；大子弹沿用父类（着火时播火焰命中音）
+bullet_play_hit_sound = function(_enemy) {
+	if (is_large && burnt >= burnt_fire_level) {
+		global.audio.play(snd_fire_hit, 0, 0);
+	} else {
+		global.audio.play(_enemy.hit_sound, 0, 0);
+	}
+};
+
+// 命中即销毁；普通雪糕不生成特效，大子弹才炸开（范围结算在 Destroy 里做）
 bullet_on_hit_enemy = function(_enemy) {
 	hit_enemy    = true;
 	hitted_enemy = _enemy.id;
-	bullet_create_effect(obj_iceeggboilerpult_bullet_effect);
+	if (is_large) {
+		bullet_create_effect(obj_iceeggboilerpult_bullet_effect);
+	}
 	instance_destroy();
 };

@@ -4,7 +4,9 @@ if (global.is_paused) exit;
 
 if (target_enemy != noone && (!instance_exists(target_enemy) || target_enemy.hp <= 0)) {
 	if (y >= thrower_y) {
-		bullet_create_effect(obj_iceeggboilerpult_bullet_effect);
+		if (is_large) {
+			bullet_create_effect(obj_iceeggboilerpult_bullet_effect);
+		}
 		instance_destroy();
 	}
 }
